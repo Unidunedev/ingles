@@ -1,0 +1,239 @@
+/* ==========================================================================
+   As cores das funções — o coração da Ponte.
+
+   Uma regra só, que vale em toda tela e nunca muda: a cor diz a função.
+   Depois de duas semanas vendo isso, o olho acha o verbo antes da cabeça
+   entender a frase.
+
+   O "resto" (artigos, preposições) fica na cor normal do texto, sem fundo:
+   ele importa, só não muda a estrutura. Apagar o resto esconderia metade
+   da frase, e a ideia aqui é mostrar tudo.
+   ========================================================================== */
+
+:root {
+  --f-quem: #2b6cb0;
+  --f-quem-fundo: #e2edf9;
+  --f-acao: #c2572f;
+  --f-acao-fundo: #fbe5da;
+  --f-oque: #40784a;
+  --f-oque-fundo: #e2efe3;
+  --f-cola: #7a4ca6;
+  --f-cola-fundo: #eee4f8;
+  --f-quando: #9c6b14;
+  --f-quando-fundo: #f9edd4;
+  --f-resto: var(--tinta);
+}
+
+/* Sobre o fundo escuro do hero, as mesmas funções em outra roupa.
+   Caixa colorida sobre fundo escuro vira bloco cinza — todas com a mesma
+   luminância, e aí a cor para de separar coisa nenhuma, que é o único
+   trabalho que ela tem. Então aqui a cor fica na letra, e cada peça ganha
+   um chão colorido no lugar da caixa. */
+.noite {
+  --f-quem: #7ec2ff;
+  --f-quem-fundo: transparent;
+  --f-acao: #ff9c62;
+  --f-acao-fundo: transparent;
+  --f-oque: #7fdc93;
+  --f-oque-fundo: transparent;
+  --f-cola: #d2a9ff;
+  --f-cola-fundo: transparent;
+  --f-quando: #ffd371;
+  --f-quando-fundo: transparent;
+  --f-resto: #f6ece0;
+}
+
+.noite .peca[data-funcao] {
+  /* O chão fica abaixo da linha de base, com folga para o rabo do y e do g
+     passarem sem encostar. A folga sai do padding, e a frase ganha entrelinha
+     para as linhas não se atropelarem. */
+  padding-bottom: 13px;
+  box-shadow: inset 0 -2px 0 currentColor;
+  border-radius: 4px;
+}
+.noite .frase {
+  line-height: 2;
+}
+.noite .peca[data-funcao]:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+/* No escuro o núcleo do verbo ganha um ponto, não outro traço:
+   dois sublinhados juntos viravam borrão. */
+.noite .peca--nucleo::after {
+  left: 50%;
+  right: auto;
+  bottom: -7px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   A frase: uma linha de peças que se pode tocar
+   -------------------------------------------------------------------------- */
+
+.frase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 3px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(24px, 5vw, 34px);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.frase--media {
+  font-size: clamp(20px, 4vw, 26px);
+  line-height: 1.75;
+}
+.frase--pequena {
+  font-size: clamp(17px, 3vw, 20px);
+  line-height: 1.8;
+}
+
+.peca {
+  position: relative;
+  border: 0;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--f-resto);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+.peca:hover {
+  transform: translateY(-3px);
+}
+.peca:disabled {
+  cursor: default;
+}
+.peca:disabled:hover {
+  transform: none;
+}
+
+.peca[data-funcao="quem"] {
+  color: var(--f-quem);
+  background: var(--f-quem-fundo);
+}
+.peca[data-funcao="acao"] {
+  color: var(--f-acao);
+  background: var(--f-acao-fundo);
+  font-weight: 700;
+}
+.peca[data-funcao="oque"] {
+  color: var(--f-oque);
+  background: var(--f-oque-fundo);
+}
+.peca[data-funcao="cola"] {
+  color: var(--f-cola);
+  background: var(--f-cola-fundo);
+  font-style: italic;
+}
+.peca[data-funcao="quando"] {
+  color: var(--f-quando);
+  background: var(--f-quando-fundo);
+}
+
+/* Pontuação não é peça: não tem cor, não tem clique, não tem som. */
+.peca--pontuacao {
+  padding: 0;
+  margin-left: -4px;
+  color: var(--f-resto);
+  background: none;
+  cursor: default;
+}
+.peca--pontuacao:hover {
+  transform: none;
+}
+
+/* O verbo principal do grupo ganha um sublinhado:
+   mostra que "will watch" é uma ação só, e qual palavra é o miolo dela. */
+.peca--nucleo::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.peca[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+/* A peça que acabou de mudar, quando a frase anda no tempo. */
+@keyframes acender {
+  0% {
+    transform: translateY(-8px) scale(1.04);
+    box-shadow: 0 0 0 7px rgba(194, 87, 47, 0.2);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 0 rgba(194, 87, 47, 0);
+  }
+}
+.peca--mudou {
+  animation: acender 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Entrada em cascata: as peças aparecem na ordem de leitura. */
+@keyframes peca-entra {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.frase--entrando .peca {
+  animation: peca-entra 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* --------------------------------------------------------------------------
+   Legenda das cores
+   -------------------------------------------------------------------------- */
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    500 12.5px/1 "DM Sans",
+    sans-serif;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: var(--tinta-suave);
+}
+.legenda i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+.legenda li[data-funcao="resto"] i {
+  border: 1.5px solid var(--tinta);
+  background: transparent;
+}

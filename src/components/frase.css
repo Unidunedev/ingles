@@ -1,0 +1,225 @@
+/* ==========================================================================
+   A frase e o cartão da palavra
+   ========================================================================== */
+
+.frase-bloco {
+  position: relative;
+}
+
+.frase-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.frase-traducao {
+  margin: 0;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+.noite .frase-traducao {
+  color: #cdbca9;
+}
+
+.frase-audio {
+  display: flex;
+  gap: 7px;
+}
+
+.botao-som {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    500 13px/1 "DM Sans",
+    sans-serif;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+.botao-som:hover {
+  background: var(--papel-2);
+  border-color: var(--borda-forte);
+  transform: translateY(-1px);
+}
+.noite .botao-som {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f3e9dc;
+}
+.noite .botao-som:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   O cartão que abre no toque da palavra
+   -------------------------------------------------------------------------- */
+
+.cartao-palavra {
+  position: relative;
+  margin-top: 16px;
+  padding: 20px 22px;
+  border-left: 4px solid var(--cor);
+}
+
+.cartao-fechar {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.cartao-fechar:hover {
+  background: var(--papel-2);
+}
+
+.cartao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding-right: 32px;
+}
+.cartao-topo h3 {
+  font-size: 28px;
+  color: var(--cor);
+}
+.cartao-funcao {
+  font:
+    600 11px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 12%, transparent);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.cartao-som {
+  margin-top: 14px;
+}
+
+.cartao-leitura {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 0.01em;
+}
+.silaba {
+  color: var(--tinta-suave);
+}
+.silaba--forte {
+  color: var(--tinta);
+  font-weight: 700;
+  position: relative;
+}
+/* A sílaba forte ganha um apoio embaixo, como o pilar que sustenta a palavra. */
+.silaba--forte::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--cor);
+  opacity: 0.5;
+}
+.cartao-hifen {
+  color: var(--borda-forte);
+  font-style: normal;
+  margin: 0 3px;
+}
+
+.cartao-ipa {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.cartao-botoes {
+  display: flex;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.cartao-dica-tonica,
+.cartao-explica,
+.cartao-sem-som {
+  margin: 13px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tinta-suave);
+}
+.cartao-explica {
+  padding-top: 13px;
+  border-top: 1px dashed var(--borda);
+}
+.cartao-sem-som {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Os sons que o português não tem
+   -------------------------------------------------------------------------- */
+
+.cartao-armadilhas {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--raio-pequeno);
+  background: #fdf3e4;
+  border: 1px solid #f0dcbb;
+}
+.cartao-armadilhas .kicker {
+  color: #9c6b14;
+  margin-bottom: 10px;
+}
+.armadilha + .armadilha {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #ecd9b9;
+}
+.armadilha b {
+  font-size: 15px;
+}
+.armadilha p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+.armadilha-par {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px !important;
+}
+.armadilha-par .botao-som {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 14px;
+  background: #fffaf0;
+}

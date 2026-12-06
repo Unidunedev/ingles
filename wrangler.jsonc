@@ -1,0 +1,14 @@
+// Deploy da Ponte na Cloudflare: ingles.unidunedev.workers.dev
+// Build command:  npm run build
+// Deploy command: npx wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ingles",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

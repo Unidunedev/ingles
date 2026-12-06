@@ -1,0 +1,242 @@
+/* ==========================================================================
+   A Ponte — base visual.
+
+   Parente do Café de Estudos (mesmo papel quente, mesma marcenaria, mesma
+   conversa), mas com luz própria: o Café é um fim de tarde marrom; a Ponte é
+   um amanhecer azul com o sol batendo no concreto.
+   ========================================================================== */
+
+:root {
+  /* Papel e tinta */
+  --papel: #f7efe4;
+  --papel-2: #efe4d5;
+  --cartao: #fffbf5;
+  --tinta: #24323e;
+  --tinta-suave: #5d7083;
+  --borda: #e2d6c6;
+  --borda-forte: #cfbda6;
+
+  /* A ponte e o rio */
+  --concreto: #8a6a4e;
+  --ferrugem: #c2572f;
+  --ferrugem-escura: #a4441f;
+  --rio: #2f6fb5;
+  --noite: linear-gradient(165deg, #16263a 0%, #23354f 45%, #4a3a44 78%, #6d4733 100%);
+  --amanhecer: linear-gradient(180deg, #f9c87a 0%, #f0a765 40%, #d97d52 100%);
+
+  --sombra: 0 14px 40px rgba(36, 50, 62, 0.1);
+  --sombra-curta: 0 2px 10px rgba(36, 50, 62, 0.07);
+  --raio: 16px;
+  --raio-pequeno: 10px;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font:
+    400 16px/1.65 "DM Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  line-height: 1.14;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--ferrugem-escura);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rio);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.env {
+  width: min(100% - 40px, 920px);
+  margin-inline: auto;
+}
+
+.kicker {
+  font:
+    600 11px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--concreto);
+  margin: 0 0 12px;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Textura de papel: pontinhos quase invisíveis, como no Café. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+  background-image: radial-gradient(rgba(138, 106, 78, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   Peças reaproveitadas
+   -------------------------------------------------------------------------- */
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-curta);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    600 15px/1 "DM Sans",
+    sans-serif;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--ferrugem);
+  background: var(--ferrugem);
+  color: #fff8f1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+  box-shadow: 0 6px 18px rgba(194, 87, 47, 0.26);
+}
+.botao:hover {
+  background: var(--ferrugem-escura);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(194, 87, 47, 0.3);
+}
+.botao:active {
+  transform: translateY(0);
+}
+.botao--calmo {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--borda-forte);
+  box-shadow: none;
+}
+.botao--calmo:hover {
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Animações da casa. Quem pediu menos movimento, recebe menos movimento.
+   -------------------------------------------------------------------------- */
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: var(--traco, 600);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes brilhar {
+  0% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.sobe {
+  animation: subir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

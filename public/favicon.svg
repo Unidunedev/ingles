@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#f7efe4"/>
+  <path d="M8 42 Q32 14 56 42" fill="none" stroke="#8a6a4e" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="5" y1="42" x2="59" y2="42" stroke="#c2572f" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#c8ab8c" stroke-width="2">
+    <line x1="19" y1="42" x2="19" y2="31"/>
+    <line x1="32" y1="42" x2="32" y2="27"/>
+    <line x1="45" y1="42" x2="45" y2="31"/>
+  </g>
+  <g fill="#8a6a4e">
+    <rect x="16.5" y="41" width="5" height="14" rx="1.5"/>
+    <rect x="29.5" y="41" width="5" height="14" rx="1.5"/>
+    <rect x="42.5" y="41" width="5" height="14" rx="1.5"/>
+  </g>
+</svg>

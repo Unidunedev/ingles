@@ -1,0 +1,79 @@
+/* ==========================================================================
+   A ponte que se desenha
+   ========================================================================== */
+
+.ponte-svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.ponte-svg--animando .ponte-arco {
+  --traco: 900;
+  stroke-dasharray: 900;
+  animation: desenhar 1.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.ponte-svg--animando .ponte-cabo {
+  opacity: 0;
+  animation: cabo-aparece 0.4s ease both;
+}
+@keyframes cabo-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ponte-svg--animando .ponte-tabuleiro {
+  --traco: 760;
+  stroke-dasharray: 760;
+  animation: desenhar 1.3s 0.45s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.ponte-svg--animando .ponte-pilar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: pilar-sobe 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ponte-svg--animando .ponte-pilar:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.ponte-svg--animando .ponte-pilar:nth-child(3) {
+  animation-delay: 0.7s;
+}
+.ponte-svg--animando .ponte-pilar:nth-child(4) {
+  animation-delay: 0.8s;
+}
+.ponte-svg--animando .ponte-pilar:nth-child(5) {
+  animation-delay: 0.9s;
+}
+.ponte-svg--animando .ponte-pilar:nth-child(6) {
+  animation-delay: 1s;
+}
+@keyframes pilar-sobe {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.ponte-sol {
+  animation: brilhar 6s ease-in-out infinite;
+}
+
+.ponte-pilar--pronto circle {
+  animation: respirar 4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
