@@ -55,18 +55,28 @@ export function Frase({
     setAberta(null);
   }
 
-  // Busca a pronúncia das palavras desta frase (o dicionário vem por letra,
-  // e fica em memória depois da primeira vez).
-  useEffect(() => {
-    let valendo = true;
-    const chaves = [...new Set(pecas.filter((p) => !p.pontuacao && p.chave).map((p) => p.chave))];
-    Promise.all(chaves.map(async (c) => [c, await pronunciar(c)] as const)).then((pares) => {
-      if (valendo) setPronuncias(new Map(pares));
-    });
-    return () => {
-      valendo = false;
-    };
-  }, [pecas]);
+  /**
+   * A pronúncia chega só quando a pessoa toca na palavra — e não para a frase
+   * inteira assim que ela aparece na tela.
+   *
+   * O dicionário vem em arquivos por letra inicial, e cada um pesa entre 13 KB
+   * e 400 KB. Uma frase curta como "I drink coffee every morning" toca em
+   * cinco letras diferentes: era mais de 1 MB baixado só para a página inicial
+   * existir, antes de alguém clicar em qualquer coisa. No 4G isso é a
+   * diferença entre abrir e desistir.
+   *
+   * Cada arquivo fica em memória depois da primeira vez, então a segunda
+   * palavra da mesma letra é instantânea.
+   */
+  const [buscando, setBuscando] = useState<string | null>(null);
+
+  async function garantirPronuncia(chave: string) {
+    if (!chave || pronuncias.has(chave)) return;
+    setBuscando(chave);
+    const som = await pronunciar(chave);
+    setPronuncias((atual) => new Map(atual).set(chave, som));
+    setBuscando((atual) => (atual === chave ? null : atual));
+  }
 
   // Clique fora fecha o cartão.
   useEffect(() => {
@@ -89,6 +99,7 @@ export function Frase({
     if (!interativa || peca.pontuacao) return;
     setAberta((atual) => (atual === i ? null : i));
     falar(peca.chave);
+    void garantirPronuncia(peca.chave);
   }
 
   const classeTamanho =
@@ -133,6 +144,7 @@ export function Frase({
         <CartaoDaPalavra
           peca={pecas[aberta]}
           pronuncia={pronuncias.get(pecas[aberta].chave) ?? null}
+          buscando={buscando === pecas[aberta].chave}
           frase={texto}
           frasePt={traducao}
           aoFechar={() => setAberta(null)}

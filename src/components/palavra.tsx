@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 
 import { esquecerPalavra, guardarPalavra, temPalavra } from "~/dados/guardado";
 import type { Peca } from "~/motor/analise";
@@ -22,12 +21,15 @@ import { falar } from "~/motor/voz";
 export function CartaoDaPalavra({
   peca,
   pronuncia,
+  buscando = false,
   frase,
   frasePt,
   aoFechar,
 }: {
   peca: Peca;
   pronuncia: Pronuncia | null;
+  /** true enquanto o dicionário daquela letra ainda está chegando. */
+  buscando?: boolean;
   /** A frase inteira: a palavra é guardada dentro dela, nunca sozinha. */
   frase: string;
   frasePt?: string;
@@ -47,11 +49,8 @@ export function CartaoDaPalavra({
   }
 
   return (
-    <motion.div
+    <div
       className="cartao-palavra cartao"
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       style={{ "--cor": `var(--f-${peca.funcao})` } as React.CSSProperties}
     >
       <button className="cartao-fechar" onClick={aoFechar} aria-label="Fechar">
@@ -73,7 +72,9 @@ export function CartaoDaPalavra({
         )}
       </div>
 
-      {pronuncia ? (
+      {buscando ? (
+        <p className="cartao-sem-som cartao-buscando">buscando a pronúncia…</p>
+      ) : pronuncia ? (
         <div className="cartao-som">
           <p className="cartao-leitura">
             {pronuncia.silabas.map((s, i) => (
@@ -137,6 +138,6 @@ export function CartaoDaPalavra({
       )}
 
       <p className="cartao-explica">{funcao.explica}</p>
-    </motion.div>
+    </div>
   );
 }

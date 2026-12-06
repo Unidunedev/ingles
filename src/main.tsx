@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Link,
@@ -12,13 +12,43 @@ import {
 import { ProvedorSessao } from "./auth/sessao";
 import { Cabecalho, Rodape } from "./components/layout";
 import { buscarCurso } from "./dados/cursos";
-import { Caderno } from "./pages/caderno";
-import { ListaDeCursos, PaginaCurso } from "./pages/cursos";
-import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
-import { LinhaDoTempo } from "./pages/linha-do-tempo";
-import { MinhasPalavras } from "./pages/palavras";
-import { RaioX } from "./pages/raio-x";
+
+/**
+ * As telas de dentro chegam em arquivos próprios, carregados na hora em que a
+ * pessoa vai para elas.
+ *
+ * O motivo é concreto: quem abre o site no 4G baixa só a primeira tela, e não
+ * o site inteiro. A home fica com o essencial; o conjugador, o caderno e as
+ * palavras chegam quando forem usados. O TanStack Router já baixa a próxima
+ * tela ao passar o dedo no link, então na prática ninguém espera.
+ */
+const Caderno = lazy(() => import("./pages/caderno").then((m) => ({ default: m.Caderno })));
+const ListaDeCursos = lazy(() =>
+  import("./pages/cursos").then((m) => ({ default: m.ListaDeCursos })),
+);
+const PaginaCurso = lazy(() => import("./pages/cursos").then((m) => ({ default: m.PaginaCurso })));
+const Entrar = lazy(() => import("./pages/entrar").then((m) => ({ default: m.Entrar })));
+const LinhaDoTempo = lazy(() =>
+  import("./pages/linha-do-tempo").then((m) => ({ default: m.LinhaDoTempo })),
+);
+const MinhasPalavras = lazy(() =>
+  import("./pages/palavras").then((m) => ({ default: m.MinhasPalavras })),
+);
+const RaioX = lazy(() => import("./pages/raio-x").then((m) => ({ default: m.RaioX })));
+
+/** O que aparece no segundo em que a tela está chegando. */
+function Carregando() {
+  return (
+    <main className="pagina">
+      <div className="env">
+        <p className="carregando" role="status">
+          um instante…
+        </p>
+      </div>
+    </main>
+  );
+}
 
 import "./ponte.css";
 import "./cores.css";
@@ -47,7 +77,11 @@ const raiz = createRootRoute({
   component: () => (
     <ProvedorSessao>
       <Cabecalho />
-      <Outlet />
+      <div id="conteudo">
+        <Suspense fallback={<Carregando />}>
+          <Outlet />
+        </Suspense>
+      </div>
       <Rodape />
     </ProvedorSessao>
   ),

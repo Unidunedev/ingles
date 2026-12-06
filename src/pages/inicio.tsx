@@ -4,8 +4,9 @@ import { Link } from "@tanstack/react-router";
 import { Frase, Legenda } from "~/components/frase";
 import { PonteDesenhada } from "~/components/ponte";
 import { SeloDaFerramenta, SeloDoCurso } from "~/components/selo";
-import { CURSOS, NIVEIS, PRIMEIRO_CURSO, cursosDoNivel } from "~/dados/cursos";
+import { CURSOS, NIVEIS, cursosDoNivel, primeiroCursoPronto } from "~/dados/cursos";
 import { FERRAMENTAS } from "~/dados/ferramentas";
+import { juntarComANuvem, listarConcluidos } from "~/dados/progresso";
 import { primeiroNome } from "~/auth/pessoa";
 import { useSessao } from "~/auth/sessao";
 
@@ -38,13 +39,25 @@ export function Inicio() {
   const { usuario } = useSessao();
   const nome = primeiroNome(usuario);
   const [atual, setAtual] = useState(0);
+  const [concluidos, setConcluidos] = useState(() => listarConcluidos());
 
   useEffect(() => {
     const t = setInterval(() => setAtual((i) => (i + 1) % VITRINE.length), 7000);
     return () => clearInterval(t);
   }, []);
 
-  const prontos = CURSOS.filter((c) => c.pronto).length;
+  // Com conta, junta o progresso deste navegador com o que está na nuvem.
+  useEffect(() => {
+    let valendo = true;
+    juntarComANuvem().then((lista) => {
+      if (valendo) setConcluidos(lista);
+    });
+    return () => {
+      valendo = false;
+    };
+  }, [usuario]);
+
+  const comecar = primeiroCursoPronto();
 
   return (
     <main>
@@ -92,25 +105,41 @@ export function Inicio() {
         <div className="env porta-env">
           <div className="porta-texto">
             <p className="kicker">é sua primeira vez aqui?</p>
-            <h2>Comece pelo começo</h2>
-            <p>
-              Não precisa escolher nada. O primeiro curso leva {PRIMEIRO_CURSO.minutos} minutos e
-              resolve o erro número um de quem está começando. Depois dele você já monta frases que
-              as pessoas entendem.
-            </p>
-            <Link
-              to="/cursos/$curso"
-              params={{ curso: PRIMEIRO_CURSO.id }}
-              className="botao botao--grande"
-            >
-              Começar por “{PRIMEIRO_CURSO.nome}” <span aria-hidden="true">→</span>
-            </Link>
+            {comecar ? (
+              <>
+                <h2>Comece pelo começo</h2>
+                <p>
+                  Não precisa escolher nada. O primeiro curso leva {comecar.minutos} minutos e
+                  resolve o erro número um de quem está começando. Depois dele você já monta frases
+                  que as pessoas entendem.
+                </p>
+                <Link
+                  to="/cursos/$curso"
+                  params={{ curso: comecar.id }}
+                  className="botao botao--grande"
+                >
+                  Começar por “{comecar.nome}” <span aria-hidden="true">→</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <h2>Comece abrindo uma frase</h2>
+                <p>
+                  Os mini cursos ainda estão sendo escritos. Mas a ferramenta principal já funciona:
+                  escreva uma frase em inglês, qualquer uma, e veja ela aberta por dentro — com a
+                  cor de cada pedaço e a pronúncia de cada palavra.
+                </p>
+                <Link to="/raio-x" className="botao botao--grande">
+                  Abrir o Raio-X <span aria-hidden="true">→</span>
+                </Link>
+              </>
+            )}
             <p className="porta-pe">
               Sem cadastro, sem instalar nada. Dá para fechar no meio e voltar depois.
             </p>
           </div>
           <div className="porta-selo">
-            <SeloDoCurso curso={PRIMEIRO_CURSO.id} />
+            <SeloDoCurso curso={(comecar ?? CURSOS[0]).id} />
           </div>
         </div>
       </section>
@@ -171,7 +200,7 @@ export function Inicio() {
 
           <PonteDesenhada
             total={CURSOS.length}
-            prontos={prontos}
+            prontos={concluidos.length}
             nomes={CURSOS.map((c) => c.nome)}
           />
 

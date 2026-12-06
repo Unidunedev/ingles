@@ -223,3 +223,23 @@
   font-size: 14px;
   background: #fffaf0;
 }
+
+/* O cartão da palavra entra deslizando de cima — antes isso vinha de uma
+   biblioteca de animação inteira, e são quatro linhas de CSS. */
+.cartao-palavra {
+  animation: cartao-abre 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cartao-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cartao-buscando {
+  animation: piscar 1.4s ease-in-out infinite;
+}

@@ -9,4 +9,20 @@ export default defineConfig({
   resolve: {
     alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // As bibliotecas ficam num arquivo separado do nosso código: elas quase
+        // nunca mudam, então quem já visitou o site não baixa tudo de novo a
+        // cada deploy — só o pedaço que a gente mexeu.
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("@supabase")) return "supabase";
+          if (id.includes("@tanstack")) return "rotas";
+          if (id.includes("/react/") || id.includes("/react-dom/")) return "react";
+          return undefined;
+        },
+      },
+    },
+  },
 });

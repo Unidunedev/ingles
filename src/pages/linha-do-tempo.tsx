@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 
 import { Frase } from "~/components/frase";
 import { TrilhoDoTempo } from "~/components/trilho";
@@ -129,28 +128,22 @@ export function LinhaDoTempo() {
             animarEntrada
           />
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tempo}
-              className="regra-do-tempo"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22 }}
-            >
-              <p className="regra-nome">
-                {dados.nome}
-                <small className="mono">{dados.nomeTecnico}</small>
+          {/* A key faz o bloco inteiro ser recriado a cada troca de tempo, e a
+              animação de entrada do CSS roda de novo — que é tudo que a gente
+              precisava aqui. */}
+          <div className="regra-do-tempo" key={tempo}>
+            <p className="regra-nome">
+              {dados.nome}
+              <small className="mono">{dados.nomeTecnico}</small>
+            </p>
+            <p className="regra-texto">{dados.regra}</p>
+            {irregular && tempo === "passado" && (
+              <p className="regra-aviso">
+                <b>{verbo}</b> é irregular: não ganha -ed, tem forma própria. Esses são os que
+                precisam de memorização de verdade — e são os mais usados de todos.
               </p>
-              <p className="regra-texto">{dados.regra}</p>
-              {irregular && tempo === "passado" && (
-                <p className="regra-aviso">
-                  <b>{verbo}</b> é irregular: não ganha -ed, tem forma própria. Esses são os que
-                  precisam de memorização de verdade — e são os mais usados de todos.
-                </p>
-              )}
-            </motion.div>
-          </AnimatePresence>
+            )}
+          </div>
         </div>
 
         {/* --- Os cinco tempos de uma vez --- */}

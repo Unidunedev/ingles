@@ -19,7 +19,7 @@ Você está de um lado (português) e quer chegar do outro (inglês). A travessi
 - [Como rodar na sua máquina](#como-rodar-na-sua-máquina)
 - [Configurar o Supabase](#configurar-o-supabase)
 - [Como as pessoas entram](#como-as-pessoas-entram)
-- [Deploy](#deploy)
+- [Subir para produção](#subir-para-produção)
 - [Como o projeto é organizado](#como-o-projeto-é-organizado)
 - [Os dois motores](#os-dois-motores)
 - [Testes](#testes)
@@ -188,16 +188,87 @@ Sempre possível, e é o que a maioria faz na primeira visita. Tudo funciona igu
 
 Tudo com RLS ligado: cada linha só é visível para a dona dela. Duas funções ajudam o app — `revisao_de_hoje()` traz os cartões vencidos e `o_que_vi_ontem()` alimenta a pergunta de abertura.
 
-## Deploy
+## Subir para produção
 
-Cloudflare Workers, igual ao Café de Estudos:
+Cinco passos, nesta ordem. O terceiro e o quinto dependem de já existir a URL de produção, então não dá para pular a fila.
+
+### 1. O repositório
+
+Crie `ingles` na organização **unidunedev** (pode ser privado no começo) e empurre a branch `main`:
+
+```bash
+git remote add origin git@github.com:unidunedev/ingles.git
+git push -u origin main
+```
+
+### 2. O Supabase
+
+1. Crie um projeto novo na organização Unidunedev (região **South America (São Paulo)** deixa tudo mais rápido daqui)
+2. No **SQL Editor**, rode as duas migrations na ordem, uma de cada vez:
+   - `supabase/migrations/0001_ponte.sql`
+   - `supabase/migrations/0002_entrar_com_github.sql`
+3. Em **Project Settings → API**, copie a **Project URL** e a chave **publishable**
+
+> Nunca use a chave `secret` / `service_role` aqui. A publishable é feita para ficar exposta no navegador: quem protege os dados é o RLS, e as duas migrations já ligam RLS em todas as tabelas.
+
+### 3. O Worker no Cloudflare
+
+1. **Workers & Pages → Create → Workers → Import a repository**, e escolha `unidunedev/ingles`
+2. Nome do Worker: **`ingles`** (é ele que dá o endereço `ingles.unidunedev.workers.dev`)
+3. Build command: `npm run build`
+4. Deploy command: `npx wrangler deploy`
+5. Em **Settings → Variables and Secrets**, adicione as duas, como *Plaintext*:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+6. Rode o primeiro deploy e guarde a URL que saiu
+
+> As variáveis precisam existir **antes** do build que vai valer, porque o Vite as grava dentro do JavaScript na hora de compilar. Se você adicionar depois, refaça o deploy.
+
+### 4. O login com GitHub
+
+1. Em **github.com/settings/developers → OAuth Apps → New OAuth App**
+   - **Application name**: `A Ponte — Unidunedev`
+   - **Homepage URL**: a URL de produção do passo 3
+   - **Authorization callback URL**: a que o Supabase mostra em **Authentication → Providers → GitHub** (algo como `https://SEU-PROJETO.supabase.co/auth/v1/callback`)
+2. Copie o **Client ID** e gere um **Client Secret**
+3. Cole os dois no Supabase, em **Authentication → Providers → GitHub**, e ligue o provider
+
+### 5. Para onde o login volta
+
+Em **Authentication → URL Configuration** do Supabase:
+
+- **Site URL**: a URL de produção
+- **Redirect URLs**: a URL de produção **e** `http://localhost:5173`, uma por linha
+
+Sem isso, o login com GitHub funciona mas devolve a pessoa no lugar errado — e esse erro é chato de descobrir, porque não dá mensagem nenhuma.
+
+### Conferir se deu certo
+
+Abra a URL de produção e cheque, nesta ordem:
+
+- [ ] A home abre e a frase do topo aparece colorida
+- [ ] O **Raio-X** pinta uma frase e o som toca ao tocar numa palavra
+- [ ] Guardar uma palavra e ela aparecer em **Minhas palavras**
+- [ ] **Entrar com GitHub** leva ao GitHub e volta já logada, com o `@usuário` no topo
+- [ ] Depois de entrar, a palavra guardada continua lá
+- [ ] Tudo isso no celular também — principalmente o som (ver abaixo)
+
+### Sobre o som no celular
+
+A voz vem do próprio navegador, e isso varia de aparelho para aparelho. No Android costuma funcionar direto. No iPhone, o Safari só fala depois de um toque da pessoa (o que a Ponte respeita: nada fala sozinho) e, em alguns aparelhos, a voz em inglês nem está instalada — nesse caso, **Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês** resolve.
+
+Vale testar isso num aparelho real antes de divulgar. É o único pedaço do site que depende de algo que não está no nosso controle.
+
+### Depois, no dia a dia
+
+Cada merge na `main` dispara um deploy novo. Para subir da sua máquina sem passar pelo GitHub:
 
 ```bash
 npm run build
 npx wrangler deploy
 ```
 
-A configuração está em `wrangler.jsonc`. O Worker se chama `ingles` e serve o `dist/` como site de página única (qualquer rota cai no `index.html`).
+A configuração está em `wrangler.jsonc`. O Worker serve o `dist/` como site de página única: qualquer rota cai no `index.html`, que é o que faz `/raio-x` funcionar quando alguém abre direto o link.
 
 ## Como o projeto é organizado
 
@@ -274,6 +345,18 @@ Dois detalhes que fazem a pronúncia soar de gente e não de robô lendo dicion�
 
 - **O toque rápido**: `t` e `d` entre vogais viram um toque de língua em inglês americano, e por isso `water` soa `uóder` e `city` soa `cídi`. O dicionário escreve sempre `T`; a conversão corrige.
 - **A vogal fraca**: toda sílaba sem força desaba no som preguiçoso. É isso que faz `about` soar `ebáut` e não `a-báut`, e é o que dá ritmo à frase inteira.
+
+## O peso do site
+
+Quem abre a Ponte no 4G baixa **cerca de 380 KB** na primeira visita — antes de comprimir. Isso não veio de graça; três decisões sustentam esse número, e vale saber delas antes de mexer:
+
+**A pronúncia chega no toque, não na pintura.** O dicionário vem em arquivos por letra inicial, de 13 KB a 400 KB cada. Uma frase como *I drink coffee every morning* toca em cinco letras diferentes: eram mais de 1 MB baixados só para a página inicial existir, antes de alguém clicar em qualquer coisa. Agora o arquivo só chega quando a pessoa toca numa palavra, e fica em memória depois disso.
+
+**O Supabase só chega para quem tem conta.** A biblioteca pesa 57 KB comprimidos e a ferramenta inteira funciona sem ela. Então `auth/supabase.ts` a carrega sob demanda, e `talvezTenhaSessao()` nem tenta se não houver sessão guardada no navegador nem token voltando na URL. Quem abre o site pela primeira vez nunca paga por um login que talvez não use.
+
+**Cada tela é um arquivo.** As rotas são carregadas com `lazy()`, e o TanStack Router já baixa a próxima ao passar o dedo no link — então na prática ninguém espera.
+
+Se for mexer: rode `npm run build` e olhe os tamanhos. Se o `index` começar a crescer, provavelmente alguma coisa que devia ser carregada sob demanda virou importação direta.
 
 ## Testes
 

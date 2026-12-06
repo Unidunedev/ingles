@@ -1220,3 +1220,44 @@
   border-radius: 50%;
   display: block;
 }
+
+/* O fecho do curso: acender o pilar na ponte. */
+.curso-fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  margin-top: 44px;
+  background: #fdf6ea;
+  border-color: #ecdcc4;
+}
+.curso-fim h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.curso-fim p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 14.5px;
+  color: var(--tinta-suave);
+}
+
+/* O respiro de um segundo enquanto a tela chega. Discreto de propósito:
+   um spinner girando chama mais atenção do que a espera merece. */
+.carregando {
+  color: var(--tinta-suave);
+  font-size: 15px;
+  padding: 40px 0;
+  animation: piscar 1.4s ease-in-out infinite;
+}
+@keyframes piscar {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}

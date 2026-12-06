@@ -316,3 +316,18 @@
     margin-bottom: 110px;
   }
 }
+
+/* A regra do tempo entra de baixo a cada troca de parada no trilho. */
+.regra-do-tempo {
+  animation: regra-entra 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes regra-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { Frase } from "~/components/frase";
@@ -5,9 +6,10 @@ import { PonteDesenhada } from "~/components/ponte";
 import { SeloDaFerramenta, SeloDoCurso } from "~/components/selo";
 import { CURSOS, NIVEIS, cursosDoNivel, type Curso } from "~/dados/cursos";
 import { buscarFerramenta } from "~/dados/ferramentas";
+import { alternarConcluido, estaConcluido, listarConcluidos } from "~/dados/progresso";
 
 export function ListaDeCursos() {
-  const prontos = CURSOS.filter((c) => c.pronto).length;
+  const [concluidos] = useState(() => listarConcluidos());
 
   return (
     <main className="pagina">
@@ -19,7 +21,11 @@ export function ListaDeCursos() {
           agora, o caminho de cima para baixo foi pensado para funcionar.
         </p>
 
-        <PonteDesenhada total={CURSOS.length} prontos={prontos} nomes={CURSOS.map((c) => c.nome)} />
+        <PonteDesenhada
+          total={CURSOS.length}
+          prontos={concluidos.length}
+          nomes={CURSOS.map((c) => c.nome)}
+        />
 
         {NIVEIS.map((nivel) => (
           <section className="nivel nivel--grande" key={nivel.id}>
@@ -79,8 +85,13 @@ export function PaginaCurso({ curso }: { curso: Curso | undefined }) {
     );
   }
 
+  return <CursoAberto curso={curso} />;
+}
+
+function CursoAberto({ curso }: { curso: Curso }) {
   const ferramenta = buscarFerramenta(curso.ferramenta);
   const nivel = NIVEIS.find((n) => n.id === curso.nivel)!;
+  const [concluido, setConcluido] = useState(() => estaConcluido(curso.id));
 
   return (
     <main className="pagina">
@@ -135,6 +146,31 @@ export function PaginaCurso({ curso }: { curso: Curso | undefined }) {
             </Link>
           </div>
         </section>
+
+        {/* O botão de concluir só aparece quando há conteúdo de verdade: marcar
+            como visto um curso que ainda não existe seria enganar o progresso. */}
+        {curso.pronto && (
+          <div className="cartao curso-fim">
+            <div>
+              <h2>{concluido ? "Pilar de pé" : "Terminou este?"}</h2>
+              <p>
+                {concluido
+                  ? "Ele está aceso na ponte da página inicial. Pode voltar aqui quando quiser."
+                  : "Marcar como visto acende este pilar na ponte da página inicial — e lembra onde você parou."}
+              </p>
+            </div>
+            <button
+              className={concluido ? "botao botao--calmo" : "botao"}
+              onClick={() => {
+                const lista = alternarConcluido(curso.id);
+                setConcluido(lista.includes(curso.id));
+              }}
+              aria-pressed={concluido}
+            >
+              {concluido ? "✓ pilar erguido" : "Marcar como visto"}
+            </button>
+          </div>
+        )}
 
         {!curso.pronto && (
           <div className="cartao curso-obra">

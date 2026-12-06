@@ -240,3 +240,23 @@ body::before {
     scroll-behavior: auto;
   }
 }
+
+/* O atalho de teclado para pular o menu: fica escondido até receber foco. */
+.pular {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 11px 18px;
+  border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+  background: var(--ferrugem);
+  color: #fff8f1;
+  font:
+    600 14px/1 "DM Sans",
+    sans-serif;
+  text-decoration: none;
+  transition: top 0.18s ease;
+}
+.pular:focus-visible {
+  top: 0;
+}

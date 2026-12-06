@@ -11,7 +11,7 @@
  * critério simples e que nunca apaga o trabalho de ninguém.
  */
 
-import { supabase, supabaseConfigurado } from "~/auth/supabase";
+import { obterSupabase, supabaseConfigurado, usuarioAtual } from "~/auth/supabase";
 
 const CHAVE_PALAVRAS = "ponte:palavras";
 const CHAVE_NOTAS = "ponte:notas";
@@ -148,12 +148,10 @@ export function novoId(): string {
  * seria o pior dos dois mundos.
  */
 async function subirPalavra(palavra: PalavraGuardada): Promise<void> {
-  if (!supabaseConfigurado) return;
+  const usuario = await usuarioAtual();
+  if (!usuario) return;
   try {
-    const { data } = await supabase.auth.getSession();
-    const usuario = data.session?.user?.id;
-    if (!usuario) return;
-
+    const supabase = await obterSupabase();
     await supabase.from("cartoes").insert({
       usuario,
       termo: palavra.termo,
@@ -167,11 +165,10 @@ async function subirPalavra(palavra: PalavraGuardada): Promise<void> {
 }
 
 async function apagarPalavraLaCima(termo: string): Promise<void> {
-  if (!supabaseConfigurado) return;
+  const usuario = await usuarioAtual();
+  if (!usuario) return;
   try {
-    const { data } = await supabase.auth.getSession();
-    const usuario = data.session?.user?.id;
-    if (!usuario) return;
+    const supabase = await obterSupabase();
     await supabase.from("cartoes").delete().eq("usuario", usuario).eq("termo", termo);
   } catch {
     // idem
@@ -185,12 +182,11 @@ async function apagarPalavraLaCima(termo: string): Promise<void> {
 export async function juntarComANuvem(): Promise<PalavraGuardada[]> {
   const locais = listarPalavras();
   if (!supabaseConfigurado) return locais;
+  const usuario = await usuarioAtual();
+  if (!usuario) return locais;
 
   try {
-    const { data: sessao } = await supabase.auth.getSession();
-    const usuario = sessao.session?.user?.id;
-    if (!usuario) return locais;
-
+    const supabase = await obterSupabase();
     const { data, error } = await supabase
       .from("cartoes")
       .select("termo, frase_en, frase_pt, criado_em")

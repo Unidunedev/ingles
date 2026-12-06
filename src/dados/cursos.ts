@@ -337,3 +337,15 @@ export function cursosDoNivel(nivel: NivelId): Curso[] {
 
 /** O curso por onde quem nunca estudou deve começar. */
 export const PRIMEIRO_CURSO = CURSOS[0];
+
+/**
+ * O primeiro curso que já tem conteúdo de verdade.
+ *
+ * A home usa isto para decidir o que oferecer a quem chega sem saber nada:
+ * enquanto nenhum curso estiver pronto, mandar a pessoa para uma página que
+ * diz "em construção" é pior do que mandá-la para uma ferramenta que funciona.
+ * Quando o primeiro curso ficar pronto, a porta volta sozinha ao lugar certo.
+ */
+export function primeiroCursoPronto(): Curso | undefined {
+  return CURSOS.find((c) => c.pronto);
+}

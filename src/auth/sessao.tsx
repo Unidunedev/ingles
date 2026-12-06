@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 
-import { supabase, supabaseConfigurado } from "./supabase";
+import { obterSupabase, supabaseConfigurado, talvezTenhaSessao } from "./supabase";
 
 /**
  * Quem está usando a Ponte.
@@ -63,28 +63,45 @@ const LINK_MAGICO = import.meta.env.VITE_LINK_MAGICO === "on";
 
 export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
-  const [carregando, setCarregando] = useState(supabaseConfigurado);
+  // Sem indício de sessão, não há o que carregar nem o que esperar.
+  const [carregando, setCarregando] = useState(() => supabaseConfigurado && talvezTenhaSessao());
+
+  /**
+   * Quem nunca entrou não tem escutador de sessão ligado — e não precisa.
+   * Mas no instante em que a pessoa tenta entrar pela primeira vez, ele passa
+   * a fazer falta: sem ele, o login por e-mail daria certo no servidor e a
+   * tela continuaria mostrando "entrar". Então o primeiro login acorda o
+   * escutador, e daí em diante tudo funciona como se ele sempre tivesse estado lá.
+   */
+  const [acordado, setAcordado] = useState(false);
 
   useEffect(() => {
-    if (!supabaseConfigurado) return;
+    if (!supabaseConfigurado || (!talvezTenhaSessao() && !acordado)) return;
     let valendo = true;
+    let desinscrever: (() => void) | null = null;
 
-    supabase.auth.getSession().then(({ data }) => {
+    // A biblioteca chega aqui, de carona: é o primeiro momento em que ela
+    // realmente faz falta.
+    void obterSupabase().then(async (supabase) => {
+      if (!valendo) return;
+
+      const { data } = await supabase.auth.getSession();
       if (!valendo) return;
       setSessao(data.session);
       setCarregando(false);
-    });
 
-    const { data } = supabase.auth.onAuthStateChange((_evento, nova) => {
-      setSessao(nova);
-      setCarregando(false);
+      const { data: assinatura } = supabase.auth.onAuthStateChange((_evento, nova) => {
+        setSessao(nova);
+        setCarregando(false);
+      });
+      desinscrever = () => assinatura.subscription.unsubscribe();
     });
 
     return () => {
       valendo = false;
-      data.subscription.unsubscribe();
+      desinscrever?.();
     };
-  }, []);
+  }, [acordado]);
 
   const valor = useMemo<Contexto>(
     () => ({
@@ -95,6 +112,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       linkMagicoLigado: LINK_MAGICO,
 
       async entrarComGithub() {
+        setAcordado(true);
+        const supabase = await obterSupabase();
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "github",
           options: { redirectTo: window.location.origin },
@@ -103,11 +122,15 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       },
 
       async entrar(email, senha) {
+        setAcordado(true);
+        const supabase = await obterSupabase();
         const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
         return error ? emPortugues(error.message) : null;
       },
 
       async criarConta(email, senha, nome) {
+        setAcordado(true);
+        const supabase = await obterSupabase();
         const { error } = await supabase.auth.signUp({
           email,
           password: senha,
@@ -117,6 +140,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       },
 
       async pedirLink(email) {
+        setAcordado(true);
+        const supabase = await obterSupabase();
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: { emailRedirectTo: window.location.origin },
@@ -125,6 +150,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       },
 
       async sair() {
+        const supabase = await obterSupabase();
         await supabase.auth.signOut();
       },
     }),
