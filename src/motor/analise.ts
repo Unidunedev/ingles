@@ -125,7 +125,7 @@ function tamanhoDaExpressaoDeTempo(chaves: string[], i: number): number {
   // palavra que vem depois dela, não ela mesma.
   if (PREPOSICOES_DE_TEMPO.has(chaves[i])) {
     for (let k = 1; k <= 3 && i + k < chaves.length; k++) {
-      if (NUCLEOS_DE_TEMPO.has(chaves[i + k])) return k + 1;
+      if (NUCLEOS_DE_TEMPO.has(chaves[i + k]) || ehAno(chaves[i + k])) return k + 1;
       // Só pula o que costuma vir no meio: artigo, posse, número ou qualificador.
       const meio = chaves[i + k];
       const pulavel =
@@ -137,6 +137,11 @@ function tamanhoDaExpressaoDeTempo(chaves: string[], i: number): number {
     }
   }
   return 0;
+}
+
+/** Um ano (1998, 2026) é tanto um tempo quanto qualquer "yesterday". */
+function ehAno(chave: string): boolean {
+  return /^(1[89]|20)\d{2}$/.test(chave);
 }
 
 /** Números por extenso, que aparecem em "for ten years", "in two weeks". */
@@ -181,7 +186,12 @@ export function analisar(frase: string): Peca[] {
       funcoes[i] = "resto";
       continue;
     }
-    if (CONECTORES.has(chave)) funcoes[i] = "cola";
+    // Algumas palavras são conector e preposição de tempo ao mesmo tempo:
+    // "since I was a kid" liga duas ideias, "since 2020" diz quando. Quem
+    // decide é o que vem depois, então essas ficam para o passo seguinte.
+    const podeSerTempo =
+      PREPOSICOES_DE_TEMPO.has(chave) && tamanhoDaExpressaoDeTempo(chaves, i) > 0;
+    if (CONECTORES.has(chave) && !podeSerTempo) funcoes[i] = "cola";
     else if (MARCADORES_DE_TEMPO.has(chave)) funcoes[i] = "quando";
   }
 

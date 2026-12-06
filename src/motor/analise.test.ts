@@ -200,3 +200,28 @@ describe("pronomes que confundem", () => {
     expect(funcaoDe("The movie ended and they left", "they")).toBe("quem");
   });
 });
+
+describe("palavras que são conector e tempo ao mesmo tempo", () => {
+  it("trata since 2020 como quando", () => {
+    const pecas = analisar("She has been working here since 2020.");
+    const quando = pecas.filter((p) => p.funcao === "quando").map((p) => p.texto);
+    expect(quando).toEqual(["since", "2020"]);
+  });
+
+  it("trata since I was a kid como cola", () => {
+    expect(funcaoDe("I have lived here since I was a kid", "since")).toBe("cola");
+  });
+
+  it("entende in 2026 e until Friday", () => {
+    expect(
+      analisar("I will travel in 2026")
+        .filter((p) => p.funcao === "quando")
+        .map((p) => p.texto),
+    ).toEqual(["in", "2026"]);
+    expect(
+      analisar("Wait until Friday")
+        .filter((p) => p.funcao === "quando")
+        .map((p) => p.texto),
+    ).toEqual(["until", "Friday"]);
+  });
+});

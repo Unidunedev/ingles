@@ -133,6 +133,8 @@ export function Frase({
         <CartaoDaPalavra
           peca={pecas[aberta]}
           pronuncia={pronuncias.get(pecas[aberta].chave) ?? null}
+          frase={texto}
+          frasePt={traducao}
           aoFechar={() => setAberta(null)}
         />
       )}

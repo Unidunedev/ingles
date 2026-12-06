@@ -14,6 +14,7 @@ Você está de um lado (português) e quer chegar do outro (inglês). A travessi
 
 - [A ideia](#a-ideia)
 - [As seis cores](#as-seis-cores)
+- [As ferramentas e os mini cursos](#as-ferramentas-e-os-mini-cursos)
 - [O que tem pronto](#o-que-tem-pronto)
 - [Como rodar na sua máquina](#como-rodar-na-sua-máquina)
 - [Configurar o Supabase](#configurar-o-supabase)
@@ -53,23 +54,48 @@ E uma coisa que a gente diz na cara: nenhuma ferramenta ensina inglês sozinha. 
 
 O verbo principal de um grupo verbal ganha um sublinhado fino: é o que mostra que `will watch` é uma ação só, e qual palavra é o miolo dela.
 
+## As ferramentas e os mini cursos
+
+A Ponte tem duas portas de entrada, e elas não se atrapalham.
+
+**Quem nunca estudou** encontra um botão só, grande, que leva ao primeiro mini curso. Não precisa escolher nada, não precisa de conta, dá para fechar no meio e voltar depois.
+
+**Quem já sabe o que quer** encontra as ferramentas logo abaixo, sem atravessar conteúdo nenhum:
+
+| Ferramenta          | Para quando                                                                      |
+| ------------------- | -------------------------------------------------------------------------------- |
+| **Raio-X da frase** | Viu uma frase numa série, num e-mail, numa legenda e não entendeu a estrutura.   |
+| **Linha do tempo**  | Travou na hora de mudar o tempo do verbo, ou não sabe o passado de um irregular. |
+| **Minhas palavras** | Quer revisar o que já viu — cada palavra guardada dentro da frase onde apareceu. |
+| **Caderno**         | Anotar uma regra que caiu a ficha, com as frases em inglês saindo pintadas.      |
+
+Os **mini cursos** são os doze pilares, em três níveis: _Primeiros passos_ (nunca estudei), _Ganhando ritmo_ (travo nos tempos) e _Solto no mundo_ (quero soar natural). Cada curso termina mandando a pessoa treinar numa ferramenta específica — é assim que as duas portas se encontram.
+
 ## O que tem pronto
 
-**Etapa 1 — a fundação (este commit)**
+**Etapa 1 — a fundação**
 
 - [x] O motor de cores: qualquer frase em inglês, separada e pintada por função
 - [x] O motor de fonética: pronúncia de 126 mil palavras, sem API nenhuma
 - [x] A tela do **Raio-X**: cola uma frase, ela abre
 - [x] O cartão da palavra: leitura em português, símbolo oficial, áudio e os sons que o português não tem
-- [x] O catálogo dos 12 pilares, com a razão de cada um travar quem fala português
 - [x] Login e o banco do progresso (perfil, cartões, diário)
 - [x] A identidade visual e a ponte que se constrói
 
+**Etapa 2 — a plataforma**
+
+- [x] O motor de tempos: a mesma frase em cinco tempos, sabendo exatamente o que mudou
+- [x] A ferramenta **Linha do tempo**, com o trilho animado e os cinco tempos lado a lado
+- [x] **Minhas palavras**: guardar do cartão de qualquer frase, com busca e fonética
+- [x] **Caderno**: anotações livres com frases em inglês penduradas, pintadas
+- [x] Os 12 pilares viraram mini cursos em três níveis, com selo ilustrado e aulas mapeadas
+- [x] A home com os dois caminhos: um botão para quem nunca estudou, as ferramentas para quem já sabe
+
 **Próximas etapas**
 
-- [ ] Etapa 2 — o conteúdo dos primeiros pilares e o teste de calibragem
-- [ ] Etapa 3 — o caderno de palavras com repetição espaçada e o ritual de "o que você viu ontem?"
-- [ ] Etapa 4 — o ouvido (ditado, frase acendendo no ritmo da fala) e a oficina de escrita
+- [ ] Etapa 3 — o conteúdo das aulas e o teste de calibragem
+- [ ] Etapa 4 — a repetição espaçada e o ritual de "o que você viu ontem?"
+- [ ] Etapa 5 — o ouvido (ditado, frase acendendo no ritmo da fala) e a oficina de escrita
 - [ ] Ligar o link na trilha de inglês do Café de Estudos (só quando estiver pronta)
 
 ## Como rodar na sua máquina
@@ -157,10 +183,14 @@ ingles/
 │   │   ├── verbos.ts       ← os verbos que a ferramenta reconhece
 │   │   ├── fonetica.ts     ← de "W AO1 T ER0" para "UÓ-dãr" e /ˈwɔ.ɾɚ/
 │   │   ├── arpabet.ts      ← a tabela de sons e os que o português não tem
+│   │   ├── tempos.ts       ← a mesma frase nos cinco tempos, com o que mudou marcado
 │   │   └── voz.ts          ← a fala, usando o sintetizador do navegador
-│   ├── components/         ← a frase colorida, o cartão da palavra, a ponte
-│   ├── pages/              ← início, raio-x, pilares, entrar
-│   ├── dados/pilares.ts    ← o catálogo dos 12 pilares
+│   ├── components/         ← a frase colorida, o cartão da palavra, a ponte, os selos
+│   ├── pages/              ← início, raio-x, linha do tempo, palavras, caderno, cursos
+│   ├── dados/
+│   │   ├── cursos.ts       ← os 12 mini cursos em três níveis
+│   │   ├── ferramentas.ts  ← o catálogo das ferramentas
+│   │   └── guardado.ts     ← palavras e anotações (navegador + Supabase)
 │   ├── auth/               ← Supabase e sessão
 │   ├── ponte.css           ← base visual
 │   ├── cores.css           ← as cores das funções (o coração)
@@ -189,6 +219,14 @@ Alguns casos que ele já resolve e costumam escapar:
 - `her homework` (posse, cor normal) contra `I called her` (objeto, verde)
 - `she` continua sendo quem faz mesmo na segunda oração, depois do `because`
 - `on Mondays` e `in the morning` são "quando"; `at home` é "onde"
+
+### O motor de tempos (`motor/tempos.ts`)
+
+Monta a mesma frase em passado, present perfect, presente, contínuo e futuro — e devolve, junto, **o que exatamente mudou** em cada um. É essa marcação que a Linha do tempo acende na tela.
+
+A lição que ela ensina sem dizer: entre `I watch` e `I will watch` o verbo nem se mexeu, só entrou uma palavra na frente. Ver a peça acender ensina a regra mais rápido do que lê-la.
+
+A ferramenta monta a frase em três campos (quem, o verbo, o resto) em vez de aceitar uma frase pronta. É de propósito: reconjugar uma frase qualquer exigiria adivinhar coisa demais, e adivinhar errado numa ferramenta de ensino é pior do que não ter a ferramenta.
 
 ### O motor de fonética (`motor/fonetica.ts`)
 
@@ -224,8 +262,8 @@ Esta é a ferramenta de inglês da Unidunedev, e contribuição é bem-vinda —
 **Onde é mais fácil ajudar:**
 
 - **Achou uma frase que a ferramenta pinta errado?** Abra uma issue com a frase e o que deveria ser. Melhor ainda: adicione o caso em `src/motor/analise.test.ts` e conserte a regra.
-- **Faltou um verbo?** `src/motor/verbos.ts` tem a lista.
-- **A explicação de um pilar poderia ser mais clara?** `src/dados/pilares.ts`.
+- **Faltou um verbo?** `src/motor/verbos.ts` tem a lista. Se for irregular, a tabela `IRREGULARES` tem as três colunas.
+- **A explicação de um curso poderia ser mais clara?** `src/dados/cursos.ts`.
 - **O aportuguesado de algum som ficou estranho?** `src/motor/arpabet.ts` tem a tabela toda.
 
 Código e conteúdo em **português**, comentários explicando o _porquê_ e não o _o quê_, e nomes de variável que uma pessoa entenda sem glossário. É o mesmo padrão do Café de Estudos.

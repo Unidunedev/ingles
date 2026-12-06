@@ -45,8 +45,11 @@ export function Cabecalho() {
         </Link>
 
         <nav className="topo-nav">
-          <Link to="/pilares">Pilares</Link>
+          <Link to="/cursos">Cursos</Link>
           <Link to="/raio-x">Raio-X</Link>
+          <Link to="/linha-do-tempo">Tempo</Link>
+          <Link to="/palavras">Palavras</Link>
+          <Link to="/caderno">Caderno</Link>
           {/* O link de entrar aparece mesmo sem o Supabase configurado: a página
               de entrar explica a situação, o que é melhor do que sumir com ela. */}
           {usuario && disponivel ? (

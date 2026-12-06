@@ -11,10 +11,13 @@ import {
 
 import { ProvedorSessao } from "./auth/sessao";
 import { Cabecalho, Rodape } from "./components/layout";
-import { buscarPilar } from "./dados/pilares";
+import { buscarCurso } from "./dados/cursos";
+import { Caderno } from "./pages/caderno";
+import { ListaDeCursos, PaginaCurso } from "./pages/cursos";
 import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
-import { ListaDePilares, PaginaPilar } from "./pages/pilares";
+import { LinhaDoTempo } from "./pages/linha-do-tempo";
+import { MinhasPalavras } from "./pages/palavras";
 import { RaioX } from "./pages/raio-x";
 
 import "./ponte.css";
@@ -22,6 +25,8 @@ import "./cores.css";
 import "./paginas.css";
 import "./components/frase.css";
 import "./components/ponte.css";
+import "./components/trilho.css";
+import "./components/selo.css";
 
 function NaoEncontrada() {
   return (
@@ -51,22 +56,46 @@ const raiz = createRootRoute({
 
 const rotaInicio = createRoute({ getParentRoute: () => raiz, path: "/", component: Inicio });
 const rotaRaioX = createRoute({ getParentRoute: () => raiz, path: "raio-x", component: RaioX });
-const rotaEntrar = createRoute({ getParentRoute: () => raiz, path: "entrar", component: Entrar });
-const rotaPilares = createRoute({
+const rotaTempo = createRoute({
   getParentRoute: () => raiz,
-  path: "pilares",
-  component: ListaDePilares,
+  path: "linha-do-tempo",
+  component: LinhaDoTempo,
 });
-const rotaPilar = createRoute({
+const rotaPalavras = createRoute({
   getParentRoute: () => raiz,
-  path: "pilares/$pilar",
-  component: function Pilar() {
-    const { pilar } = rotaPilar.useParams();
-    return <PaginaPilar pilar={buscarPilar(pilar)} />;
+  path: "palavras",
+  component: MinhasPalavras,
+});
+const rotaCaderno = createRoute({
+  getParentRoute: () => raiz,
+  path: "caderno",
+  component: Caderno,
+});
+const rotaEntrar = createRoute({ getParentRoute: () => raiz, path: "entrar", component: Entrar });
+const rotaCursos = createRoute({
+  getParentRoute: () => raiz,
+  path: "cursos",
+  component: ListaDeCursos,
+});
+const rotaCurso = createRoute({
+  getParentRoute: () => raiz,
+  path: "cursos/$curso",
+  component: function Curso() {
+    const { curso } = rotaCurso.useParams();
+    return <PaginaCurso curso={buscarCurso(curso)} />;
   },
 });
 
-const arvore = raiz.addChildren([rotaInicio, rotaRaioX, rotaEntrar, rotaPilares, rotaPilar]);
+const arvore = raiz.addChildren([
+  rotaInicio,
+  rotaRaioX,
+  rotaTempo,
+  rotaPalavras,
+  rotaCaderno,
+  rotaEntrar,
+  rotaCursos,
+  rotaCurso,
+]);
 const router = createRouter({ routeTree: arvore, defaultPreload: "intent" });
 
 declare module "@tanstack/react-router" {

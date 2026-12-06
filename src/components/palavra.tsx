@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 
+import { esquecerPalavra, guardarPalavra, temPalavra } from "~/dados/guardado";
 import type { Peca } from "~/motor/analise";
 import { armadilhaDe, type Pronuncia } from "~/motor/fonetica";
 import { FUNCOES } from "~/motor/funcoes";
@@ -20,13 +22,29 @@ import { falar } from "~/motor/voz";
 export function CartaoDaPalavra({
   peca,
   pronuncia,
+  frase,
+  frasePt,
   aoFechar,
 }: {
   peca: Peca;
   pronuncia: Pronuncia | null;
+  /** A frase inteira: a palavra é guardada dentro dela, nunca sozinha. */
+  frase: string;
+  frasePt?: string;
   aoFechar: () => void;
 }) {
   const funcao = FUNCOES[peca.funcao];
+  const [guardada, setGuardada] = useState(() => temPalavra(peca.chave));
+
+  function alternarGuardada() {
+    if (guardada) {
+      esquecerPalavra(peca.chave);
+      setGuardada(false);
+    } else {
+      guardarPalavra(peca.chave, frase, frasePt);
+      setGuardada(true);
+    }
+  }
 
   return (
     <motion.div
@@ -43,6 +61,16 @@ export function CartaoDaPalavra({
       <div className="cartao-topo">
         <h3 lang="en">{peca.texto}</h3>
         <span className="cartao-funcao">{funcao.nome}</span>
+        {!peca.pontuacao && (
+          <button
+            className={guardada ? "guardar guardar--feito" : "guardar"}
+            onClick={alternarGuardada}
+            aria-pressed={guardada}
+          >
+            <span aria-hidden="true">{guardada ? "★" : "☆"}</span>
+            {guardada ? "guardada" : "guardar"}
+          </button>
+        )}
       </div>
 
       {pronuncia ? (

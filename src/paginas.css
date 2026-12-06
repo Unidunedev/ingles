@@ -297,7 +297,7 @@
 }
 
 /* Na lista em coluna a etiqueta cabe à direita, sem brigar com o título. */
-.pilar-linha .etiqueta-obra {
+.curso-linha .etiqueta-obra {
   position: absolute;
   top: 16px;
   right: 18px;
@@ -542,6 +542,582 @@
     flex-wrap: wrap;
   }
   .marca small {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Os dois caminhos da entrada
+   ========================================================================== */
+
+/* A porta do iniciante: um botão grande e um só, porque quem nunca estudou
+   não deveria precisar escolher nada para começar. */
+.porta {
+  background: linear-gradient(180deg, #fdf6ea 0%, var(--papel) 100%);
+  border-bottom: 1px solid var(--borda);
+  padding: 50px 0;
+}
+.porta-env {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 30px;
+  align-items: center;
+}
+.porta-texto h2 {
+  font-size: clamp(26px, 5vw, 36px);
+  margin-bottom: 10px;
+}
+.porta-texto > p {
+  max-width: 560px;
+  color: var(--tinta-suave);
+  margin: 0 0 22px;
+}
+.porta-pe {
+  margin: 14px 0 0 !important;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+  opacity: 0.85;
+}
+.porta-selo .selo {
+  width: 124px;
+  height: 124px;
+}
+.botao--grande {
+  font-size: 16.5px;
+  padding: 16px 28px;
+}
+
+/* ==========================================================================
+   As ferramentas
+   ========================================================================== */
+
+.secao--ferramentas {
+  border-top: 0;
+}
+
+.grade-ferramentas {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 14px;
+}
+.cartao-ferramenta {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.cartao-ferramenta:hover {
+  transform: translateY(-3px);
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+.cartao-ferramenta h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.cartao-ferramenta p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+.cartao-ferramenta small {
+  display: block;
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--concreto);
+  font-style: italic;
+}
+.cartao-seta {
+  font-size: 20px;
+  color: var(--borda-forte);
+  transition:
+    transform 0.18s ease,
+    color 0.18s ease;
+}
+.cartao-ferramenta:hover .cartao-seta {
+  color: var(--ferrugem);
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   Níveis e cursos
+   ========================================================================== */
+
+.nivel {
+  margin-top: 40px;
+}
+.nivel--grande {
+  margin-top: 54px;
+  padding-top: 36px;
+  border-top: 1px solid var(--borda);
+}
+.nivel-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.nivel-topo h2,
+.nivel-topo h3 {
+  font-size: clamp(20px, 3.6vw, 26px);
+}
+.nivel-para-quem {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--concreto);
+}
+.nivel-descricao {
+  margin: 0 0 20px;
+  max-width: 660px;
+  color: var(--tinta-suave);
+}
+
+.grade-cursos {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 13px;
+}
+.cartao-curso {
+  position: relative;
+  display: block;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.cartao-curso:hover {
+  transform: translateY(-3px);
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+.cartao-curso h4 {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 12px 0 5px;
+}
+.cartao-curso p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+.cartao-curso-pe {
+  display: block;
+  font:
+    500 12px/1 "DM Sans",
+    sans-serif;
+  color: var(--concreto);
+}
+/* No cartão a etiqueta fica em linha própria: ao lado do "12 min" ela
+   aperta tudo e some no meio do texto. */
+.cartao-curso .etiqueta-obra {
+  margin-top: 10px;
+}
+.cartao-curso--obra .selo {
+  opacity: 0.72;
+}
+
+.lista-cursos {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 13px;
+}
+.curso-linha {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: start;
+  padding: 20px 22px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.curso-linha:hover {
+  transform: translateY(-3px);
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+.curso-linha h3 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.curso-linha-corpo > p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+.curso-linha-pe {
+  display: block;
+  margin-top: 12px;
+  font:
+    500 12.5px/1.4 "DM Sans",
+    sans-serif;
+  color: var(--concreto);
+}
+.curso-linha-pe b {
+  color: var(--ferrugem-escura);
+}
+
+.ver-todos {
+  margin-top: 34px;
+}
+
+/* --------------------------------------------------------------------------
+   A página de um curso
+   -------------------------------------------------------------------------- */
+
+.curso-cabeca {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+.curso-cabeca .selo {
+  width: 92px;
+  height: 92px;
+}
+.curso-cabeca h1 {
+  margin-bottom: 8px;
+}
+.curso-cabeca .secao-texto {
+  margin-bottom: 0;
+}
+
+.curso-exemplo,
+.curso-trava,
+.curso-obra {
+  padding: 24px;
+  margin-top: 18px;
+}
+.curso-trava p:not(.kicker),
+.curso-obra p {
+  margin: 0;
+  color: var(--tinta-suave);
+  line-height: 1.65;
+}
+.curso-obra h2 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.curso-aulas {
+  margin-top: 44px;
+}
+.curso-aulas h2 {
+  font-size: clamp(21px, 4vw, 27px);
+  margin-bottom: 18px;
+}
+.lista-aulas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  counter-reset: aula;
+}
+.aula {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  padding: 16px 20px;
+  align-items: start;
+}
+.aula-numero {
+  font-size: 13px;
+  color: var(--borda-forte);
+  padding-top: 3px;
+}
+.aula h3 {
+  font-size: 17px;
+  margin-bottom: 3px;
+}
+.aula p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.curso-ferramenta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 26px;
+  margin-top: 44px;
+  background: #fdf6ea;
+  border-color: #ecdcc4;
+}
+.curso-ferramenta h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.curso-ferramenta p {
+  margin: 0 0 16px;
+  color: var(--tinta-suave);
+}
+
+/* ==========================================================================
+   Palavras e caderno
+   ========================================================================== */
+
+.pagina-topo-ferramenta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.pagina-topo-ferramenta h1 {
+  margin: 0;
+}
+
+.vazio {
+  padding: 32px;
+  margin-top: 24px;
+  text-align: center;
+}
+.vazio h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+.vazio p {
+  margin: 0 auto 20px;
+  max-width: 460px;
+  color: var(--tinta-suave);
+}
+
+.palavras-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 10px;
+}
+.busca {
+  flex: 1;
+  min-width: 220px;
+  font:
+    400 15px/1.4 "DM Sans",
+    sans-serif;
+  padding: 11px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: var(--tinta);
+}
+.contagem {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+.dica-conta {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+}
+
+.lista-palavras,
+.lista-notas {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 13px;
+}
+.palavra-guardada,
+.nota {
+  padding: 20px 22px;
+}
+.palavra-cabeca,
+.nota-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.palavra-cabeca h2,
+.nota-cabeca h2 {
+  font-size: 23px;
+}
+.palavra-leitura {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 16px;
+  color: var(--ferrugem-escura);
+}
+.palavra-ipa {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+.esquecer {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+}
+.esquecer:hover {
+  color: #9a3a22;
+}
+
+.guardar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    600 12px/1 "DM Sans",
+    sans-serif;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.guardar:hover {
+  border-color: var(--concreto);
+  color: var(--tinta);
+}
+.guardar--feito {
+  background: #fdf3e0;
+  border-color: #e9d1a6;
+  color: #92661a;
+}
+
+.nota-texto {
+  margin: 0 0 14px;
+  color: var(--tinta-suave);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.nota-acoes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nota-acoes .esquecer {
+  margin-left: 0;
+}
+.nota-frases {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: var(--raio-pequeno);
+  background: var(--papel);
+  border: 1px dashed var(--borda);
+}
+.nota-data {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--concreto);
+}
+
+.editor-nota {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.editor-nota label {
+  display: grid;
+  gap: 6px;
+  font:
+    600 12px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.editor-nota input,
+.editor-nota textarea {
+  font:
+    400 16px/1.6 "DM Sans",
+    sans-serif;
+  padding: 12px 14px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta);
+  resize: vertical;
+}
+.editor-nota #frase-nota {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 17px;
+}
+.pendurar-linha {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pendurar-linha input {
+  flex: 1;
+  min-width: 220px;
+}
+.frase-pendurada {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.frase-pendurada > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.editor-acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .porta-env {
+    grid-template-columns: 1fr;
+  }
+  .porta-selo {
+    order: -1;
+  }
+  .curso-cabeca,
+  .curso-ferramenta,
+  .curso-linha {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cartao-ferramenta {
+    grid-template-columns: auto 1fr;
+  }
+  .cartao-seta {
     display: none;
   }
 }

@@ -3,10 +3,23 @@ import { Link } from "@tanstack/react-router";
 
 import { Frase, Legenda } from "~/components/frase";
 import { PonteDesenhada } from "~/components/ponte";
-import { PILARES } from "~/dados/pilares";
+import { SeloDaFerramenta, SeloDoCurso } from "~/components/selo";
+import { CURSOS, NIVEIS, PRIMEIRO_CURSO, cursosDoNivel } from "~/dados/cursos";
+import { FERRAMENTAS } from "~/dados/ferramentas";
 import { primeiroNome, useSessao } from "~/auth/sessao";
 
-/** Frases que giram no alto da página, mostrando a cor em ação. */
+/**
+ * A entrada da Ponte, com dois caminhos que não se atrapalham.
+ *
+ * Quem nunca estudou chega aqui sem saber o que clicar — e para essa pessoa
+ * existe UM botão grande e óbvio, que leva ao primeiro mini curso. Quem já
+ * sabe o que quer não deveria atravessar conteúdo nenhum para chegar nas
+ * ferramentas, então elas ficam logo abaixo, visíveis de cara.
+ *
+ * O resto da página é vitrine: as cores em ação, a ponte com os pilares e os
+ * três níveis. Quem rolar até o fim já entendeu o site inteiro.
+ */
+
 const VITRINE = [
   { en: "I drink coffee every morning.", pt: "Eu bebo café toda manhã." },
   {
@@ -25,16 +38,16 @@ export function Inicio() {
   const nome = primeiroNome(usuario);
   const [atual, setAtual] = useState(0);
 
-  // A vitrine troca sozinha, devagar o bastante para dar tempo de ler.
   useEffect(() => {
     const t = setInterval(() => setAtual((i) => (i + 1) % VITRINE.length), 7000);
     return () => clearInterval(t);
   }, []);
 
-  const prontos = PILARES.filter((p) => p.pronto).length;
+  const prontos = CURSOS.filter((c) => c.pronto).length;
 
   return (
     <main>
+      {/* ------------------------------------------------- o alto da página */}
       <section className="hero noite">
         <div className="env">
           <p className="kicker hero-kicker">a ponte · unidunedev</p>
@@ -73,6 +86,65 @@ export function Inicio() {
         </div>
       </section>
 
+      {/* --------------------------------- caminho 1: nunca estudei inglês */}
+      <section className="porta porta--iniciante">
+        <div className="env porta-env">
+          <div className="porta-texto">
+            <p className="kicker">é sua primeira vez aqui?</p>
+            <h2>Comece pelo começo</h2>
+            <p>
+              Não precisa escolher nada. O primeiro curso leva {PRIMEIRO_CURSO.minutos} minutos e
+              resolve o erro número um de quem está começando. Depois dele você já monta frases que
+              as pessoas entendem.
+            </p>
+            <Link
+              to="/cursos/$curso"
+              params={{ curso: PRIMEIRO_CURSO.id }}
+              className="botao botao--grande"
+            >
+              Começar por “{PRIMEIRO_CURSO.nome}” <span aria-hidden="true">→</span>
+            </Link>
+            <p className="porta-pe">
+              Sem cadastro, sem instalar nada. Dá para fechar no meio e voltar depois.
+            </p>
+          </div>
+          <div className="porta-selo">
+            <SeloDoCurso curso={PRIMEIRO_CURSO.id} />
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------- caminho 2: já sei o que estou procurando */}
+      <section className="secao secao--ferramentas">
+        <div className="env">
+          <p className="kicker">já sabe o que quer?</p>
+          <h2>As ferramentas</h2>
+          <p className="secao-texto">
+            Funcionam sozinhas, sem aula e sem ordem. São elas que fazem disto uma ferramenta e não
+            um curso — e elas reaparecem dentro dos mini cursos na hora de treinar.
+          </p>
+
+          <ul className="grade-ferramentas">
+            {FERRAMENTAS.map((f) => (
+              <li key={f.id}>
+                <Link to={f.rota} className="cartao cartao-ferramenta">
+                  <SeloDaFerramenta ferramenta={f.id} />
+                  <div className="cartao-ferramenta-texto">
+                    <h3>{f.nome}</h3>
+                    <p>{f.resumo}</p>
+                    <small>{f.quandoUsar}</small>
+                  </div>
+                  <span className="cartao-seta" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- as cores */}
       <section className="secao">
         <div className="env">
           <p className="kicker">a regra que nunca muda</p>
@@ -86,57 +158,53 @@ export function Inicio() {
         </div>
       </section>
 
+      {/* ------------------------------------------------- os mini cursos */}
       <section className="secao secao--destaque">
         <div className="env">
-          <p className="kicker">o que faz disso uma ferramenta</p>
-          <h2>Qualquer frase, aberta na hora</h2>
-          <p className="secao-texto">
-            Viu uma frase numa série, num e-mail, numa legenda? Cola aqui. A Ponte pinta, separa, e
-            dá a pronúncia de cada palavra com a sílaba forte marcada. Serve para o inglês que
-            aparece na sua vida, não só para o que a gente escolheu.
-          </p>
-          <Link to="/raio-x" className="botao">
-            Abrir o raio-X <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
-
-      <section className="secao">
-        <div className="env">
           <p className="kicker">a travessia</p>
-          <h2>Os pilares</h2>
+          <h2>Os mini cursos</h2>
           <p className="secao-texto">
-            Cada pilar é uma estrutura que sustenta quase tudo que se fala. Não tem ordem
-            obrigatória: a calibragem sugere por onde começar, e você decide.
+            Doze pilares, do chão ao avançado. Cada um explica, mostra por que aquilo trava quem
+            fala português, e termina com você treinando numa das ferramentas.
           </p>
 
           <PonteDesenhada
-            total={PILARES.length}
+            total={CURSOS.length}
             prontos={prontos}
-            nomes={PILARES.map((p) => p.nome)}
+            nomes={CURSOS.map((c) => c.nome)}
           />
 
-          <ul className="grade-pilares">
-            {PILARES.map((pilar) => (
-              <li key={pilar.id}>
-                <Link
-                  to="/pilares/$pilar"
-                  params={{ pilar: pilar.id }}
-                  className={`cartao cartao-pilar${pilar.pronto ? "" : " cartao-pilar--obra"}`}
-                >
-                  <h3>{pilar.nome}</h3>
-                  <p className="cartao-pilar-promessa">{pilar.promessa}</p>
-                  <Frase
-                    texto={pilar.exemplo}
-                    tamanho="pequena"
-                    interativa={false}
-                    comAudio={false}
-                  />
-                  {!pilar.pronto && <span className="etiqueta-obra">em construção</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {NIVEIS.map((nivel) => (
+            <div className="nivel" key={nivel.id}>
+              <div className="nivel-topo">
+                <h3>{nivel.nome}</h3>
+                <p className="nivel-para-quem">“{nivel.paraQuem}”</p>
+              </div>
+              <ul className="grade-cursos">
+                {cursosDoNivel(nivel.id).map((curso) => (
+                  <li key={curso.id}>
+                    <Link
+                      to="/cursos/$curso"
+                      params={{ curso: curso.id }}
+                      className={`cartao cartao-curso${curso.pronto ? "" : " cartao-curso--obra"}`}
+                    >
+                      <SeloDoCurso curso={curso.id} />
+                      <h4>{curso.nome}</h4>
+                      <p>{curso.promessa}</p>
+                      <span className="cartao-curso-pe">
+                        {curso.aulas.length} aulas · {curso.minutos} min
+                      </span>
+                      {!curso.pronto && <span className="etiqueta-obra">em construção</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <Link to="/cursos" className="botao botao--calmo ver-todos">
+            Ver os três níveis em detalhe
+          </Link>
         </div>
       </section>
     </main>
