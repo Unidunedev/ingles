@@ -1121,3 +1121,102 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   As duas portas de entrada
+   ========================================================================== */
+
+.portas-entrada {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.porta-entrada {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  padding: 20px 22px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.porta-entrada:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+.porta-entrada:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A porta do GitHub ganha o preto da marca: é a que a maioria da Unidunedev
+   vai usar, e o reconhecimento imediato vale mais que a harmonia da paleta. */
+.porta-entrada--github {
+  background: #1f2328;
+  border-color: #1f2328;
+  color: #f3efe8;
+}
+.porta-entrada--github:hover:not(:disabled) {
+  background: #2c3138;
+  border-color: #2c3138;
+}
+.porta-entrada--github small {
+  color: #bdb6ab;
+}
+
+.porta-icone {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.porta-icone--texto {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  color: var(--concreto);
+}
+
+.porta-entrada-texto {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.porta-entrada-texto b {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+.porta-entrada-texto small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.sem-conta {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.formulario-saidas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.topo-foto {
+  border-radius: 50%;
+  display: block;
+}

@@ -18,6 +18,7 @@ Você está de um lado (português) e quer chegar do outro (inglês). A travessi
 - [O que tem pronto](#o-que-tem-pronto)
 - [Como rodar na sua máquina](#como-rodar-na-sua-máquina)
 - [Configurar o Supabase](#configurar-o-supabase)
+- [Como as pessoas entram](#como-as-pessoas-entram)
 - [Deploy](#deploy)
 - [Como o projeto é organizado](#como-o-projeto-é-organizado)
 - [Os dois motores](#os-dois-motores)
@@ -142,9 +143,40 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxx
 
 > **Use a chave `publishable`, nunca a `secret`/`service_role`.** A chave publishable é feita para ficar exposta no navegador: quem protege os dados é o RLS no banco, onde cada linha só existe para a dona dela.
 
-4. Em **Authentication → Providers**, deixe ligado o login por e-mail e senha. Se não quiser exigir confirmação por e-mail no começo, desligue "Confirm email" — o servidor de e-mail padrão do Supabase tem limite baixo e não serve para uso real.
+4. Em **Authentication → Providers**, deixe ligado o login por e-mail e senha, e ligue o **GitHub** (como fazer está logo abaixo). Se não quiser exigir confirmação por e-mail no começo, desligue "Confirm email".
 
-No Cloudflare, as mesmas duas variáveis vão em **Settings → Variables and Secrets** do Worker.
+No Cloudflare, as mesmas variáveis vão em **Settings → Variables and Secrets** do Worker.
+
+## Como as pessoas entram
+
+A pergunta que deu origem a esta parte foi: _precisa mesmo de senha?_ E a resposta honesta é **não, para a maioria**. Por isso existem duas portas, mais uma saída.
+
+### 1. Entrar com GitHub — sem senha
+
+É a porta de quem é da Unidunedev. Essas pessoas já se identificam pelo `@usuário` do GitHub no mural, nos desafios e nos PRs; pedir que inventem mais uma senha é pedir trabalho por nada. Um clique e pronto — e o `@usuário` e a foto vêm junto, então a Ponte já sabe chamar a pessoa pelo nome que ela usa na organização.
+
+Para ligar:
+
+1. Em **github.com/settings/developers → OAuth Apps → New OAuth App**
+2. **Authorization callback URL**: a que o Supabase mostra em **Authentication → Providers → GitHub** (é algo como `https://SEU-PROJETO.supabase.co/auth/v1/callback`)
+3. **Homepage URL**: `https://ingles.unidunedev.workers.dev`
+4. Copie o _Client ID_ e o _Client Secret_ para o painel do Supabase e salve
+5. Em **Authentication → URL Configuration**, ponha a URL do site em _Site URL_ e também em _Redirect URLs_ (inclua `http://localhost:5173` para desenvolvimento)
+
+### 2. Entrar com e-mail — para quem não tem GitHub
+
+Travar tudo no GitHub excluiria quem não é da área e só quer aprender inglês — e essa pessoa é justamente o público principal da ferramenta. Então a porta do e-mail fica logo ao lado, com o mesmo peso.
+
+Por padrão ela usa **e-mail e senha**, porque funciona sem depender de mais nada. Se você preferir **link por e-mail** (sem senha nenhuma), dá para trocar:
+
+1. Configure um servidor de e-mail em **Authentication → Emails → SMTP** (o Resend tem plano gratuito que serve bem)
+2. Ponha `VITE_LINK_MAGICO=on` no `.env` e nas variáveis do Cloudflare
+
+Sem SMTP próprio, **não ligue isso**: o servidor padrão do Supabase envia pouquíssimos e-mails por hora e o link simplesmente não chega para a pessoa.
+
+### 3. Seguir sem conta
+
+Sempre possível, e é o que a maioria faz na primeira visita. Tudo funciona igual — o Raio-X, a Linha do tempo, guardar palavras, o caderno. O que muda é só onde isso fica guardado: no navegador, e não na nuvem. A conta entra quando a pessoa já tem algo a perder.
 
 ### O que o banco guarda
 

@@ -6,7 +6,8 @@ import { PonteDesenhada } from "~/components/ponte";
 import { SeloDaFerramenta, SeloDoCurso } from "~/components/selo";
 import { CURSOS, NIVEIS, PRIMEIRO_CURSO, cursosDoNivel } from "~/dados/cursos";
 import { FERRAMENTAS } from "~/dados/ferramentas";
-import { primeiroNome, useSessao } from "~/auth/sessao";
+import { primeiroNome } from "~/auth/pessoa";
+import { useSessao } from "~/auth/sessao";
 
 /**
  * A entrada da Ponte, com dois caminhos que não se atrapalham.

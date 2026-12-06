@@ -6,10 +6,19 @@ import { supabase, supabaseConfigurado } from "./supabase";
 /**
  * Quem está usando a Ponte.
  *
- * A ferramenta inteira funciona sem login — dá para colar uma frase e estudar
- * sem conta nenhuma. O login existe para o progresso sobreviver: o que ela
- * errou ontem precisa voltar hoje, e isso só funciona se o histórico atravessa
- * o celular, o notebook e a troca de navegador.
+ * A ferramenta inteira funciona sem login — dá para colar uma frase, guardar
+ * palavras e estudar sem conta nenhuma. A conta existe para o progresso
+ * sobreviver: o que ela errou ontem precisa voltar hoje, e isso só funciona
+ * se o histórico atravessa o celular, o notebook e a troca de navegador.
+ *
+ * E existem duas portas, de propósito:
+ *
+ *   GitHub — a porta de quem é da Unidunedev. Lá as pessoas já se identificam
+ *   pelo @usuário do GitHub, então pedir uma senha nova é pedir trabalho por
+ *   nada. Um clique e pronto, sem senha para esquecer.
+ *
+ *   E-mail — a porta de quem não é da área e só quer aprender inglês. Travar
+ *   tudo no GitHub excluiria exatamente quem a ferramenta mais quer atender.
  */
 
 type Contexto = {
@@ -18,8 +27,12 @@ type Contexto = {
   carregando: boolean;
   /** false quando o Supabase não está configurado neste ambiente. */
   disponivel: boolean;
+  /** true quando o link por e-mail está ligado (precisa de SMTP configurado). */
+  linkMagicoLigado: boolean;
+  entrarComGithub: () => Promise<string | null>;
   entrar: (email: string, senha: string) => Promise<string | null>;
   criarConta: (email: string, senha: string, nome: string) => Promise<string | null>;
+  pedirLink: (email: string) => Promise<string | null>;
   sair: () => Promise<void>;
 };
 
@@ -34,10 +47,19 @@ function emPortugues(mensagem: string): string {
     return "A senha precisa de pelo menos 6 caracteres.";
   if (m.includes("unable to validate email")) return "Esse e-mail não parece válido.";
   if (m.includes("email not confirmed")) return "Confirme o e-mail pelo link que enviamos.";
+  if (m.includes("provider is not enabled"))
+    return "O login com GitHub ainda não foi ligado neste projeto. Veja o README.";
+  if (m.includes("rate limit") || m.includes("too many"))
+    return "Muitas tentativas seguidas. Espere um minutinho e tente de novo.";
+  if (m.includes("error sending") || m.includes("smtp"))
+    return "Não deu para enviar o e-mail. Entre com senha ou com o GitHub por enquanto.";
   if (m.includes("failed to fetch") || m.includes("network"))
     return "Não deu para falar com o servidor. Confira a internet.";
   return "Alguma coisa deu errado. Tente de novo em instantes.";
 }
+
+/** O link por e-mail depende de um servidor de e-mail configurado (ver README). */
+const LINK_MAGICO = import.meta.env.VITE_LINK_MAGICO === "on";
 
 export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
@@ -70,10 +92,21 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       sessao,
       carregando,
       disponivel: supabaseConfigurado,
+      linkMagicoLigado: LINK_MAGICO,
+
+      async entrarComGithub() {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "github",
+          options: { redirectTo: window.location.origin },
+        });
+        return error ? emPortugues(error.message) : null;
+      },
+
       async entrar(email, senha) {
         const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
         return error ? emPortugues(error.message) : null;
       },
+
       async criarConta(email, senha, nome) {
         const { error } = await supabase.auth.signUp({
           email,
@@ -82,6 +115,15 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
         });
         return error ? emPortugues(error.message) : null;
       },
+
+      async pedirLink(email) {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        return error ? emPortugues(error.message) : null;
+      },
+
       async sair() {
         await supabase.auth.signOut();
       },
@@ -96,13 +138,4 @@ export function useSessao(): Contexto {
   const contexto = useContext(ContextoSessao);
   if (!contexto) throw new Error("useSessao precisa estar dentro do ProvedorSessao");
   return contexto;
-}
-
-/** O primeiro nome de quem está logada, para cumprimentar sem formalidade. */
-export function primeiroNome(usuario: User | null): string | null {
-  const nome = (usuario?.user_metadata?.nome as string | undefined) ?? "";
-  const limpo = nome.trim().split(/\s+/)[0];
-  if (limpo) return limpo;
-  const email = usuario?.email ?? "";
-  return email ? email.split("@")[0] : null;
 }

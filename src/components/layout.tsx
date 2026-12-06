@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 
-import { primeiroNome, useSessao } from "~/auth/sessao";
+import { fotoDe, primeiroNome, usuarioDoGithub } from "~/auth/pessoa";
+import { useSessao } from "~/auth/sessao";
 
 export function Cabecalho() {
   const { usuario, disponivel, sair } = useSessao();
   const nome = primeiroNome(usuario);
+  const github = usuarioDoGithub(usuario);
+  const foto = fotoDe(usuario);
 
   return (
     <header className="topo-site">
@@ -54,7 +57,8 @@ export function Cabecalho() {
               de entrar explica a situação, o que é melhor do que sumir com ela. */}
           {usuario && disponivel ? (
             <span className="topo-usuaria">
-              {nome && <b>{nome}</b>}
+              {foto && <img className="topo-foto" src={foto} alt="" width="26" height="26" />}
+              {nome && <b>{github ? `@${github}` : nome}</b>}
               <button className="topo-sair" onClick={() => void sair()}>
                 sair
               </button>
