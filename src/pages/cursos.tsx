@@ -5,6 +5,7 @@ import { Frase } from "~/components/frase";
 import { PonteDesenhada } from "~/components/ponte";
 import { SeloDaFerramenta, SeloDoCurso } from "~/components/selo";
 import { CURSOS, NIVEIS, cursosDoNivel, type Curso } from "~/dados/cursos";
+import { aulasDoCurso } from "~/dados/aulas";
 import { buscarFerramenta } from "~/dados/ferramentas";
 import { alternarConcluido, estaConcluido, listarConcluidos } from "~/dados/progresso";
 
@@ -17,7 +18,7 @@ export function ListaDeCursos() {
         <p className="kicker">a travessia</p>
         <h1>Os mini cursos</h1>
         <p className="secao-texto">
-          Doze pilares, em três níveis. Não existe ordem obrigatória — mas se você está começando
+          Dezoito pilares, em três níveis. Não existe ordem obrigatória — mas se você está começando
           agora, o caminho de cima para baixo foi pensado para funcionar.
         </p>
 
@@ -25,6 +26,8 @@ export function ListaDeCursos() {
           total={CURSOS.length}
           prontos={concluidos.length}
           nomes={CURSOS.map((c) => c.nome)}
+          cores={CURSOS.map((c) => c.cor)}
+          acesos={CURSOS.map((c) => concluidos.includes(c.id))}
         />
 
         {NIVEIS.map((nivel) => (
@@ -42,6 +45,7 @@ export function ListaDeCursos() {
                     to="/cursos/$curso"
                     params={{ curso: curso.id }}
                     className={`cartao curso-linha${curso.pronto ? "" : " curso-linha--obra"}`}
+                    style={{ "--cor": `var(--f-${curso.cor})` } as React.CSSProperties}
                   >
                     <SeloDoCurso curso={curso.id} />
                     <div className="curso-linha-corpo">
@@ -54,7 +58,7 @@ export function ListaDeCursos() {
                         comAudio={false}
                       />
                       <span className="curso-linha-pe">
-                        {curso.aulas.length} aulas · {curso.minutos} min · treina na{" "}
+                        {curso.aulas} aulas · {curso.minutos} min · treina na{" "}
                         <b>{buscarFerramenta(curso.ferramenta).nome}</b>
                       </span>
                     </div>
@@ -94,7 +98,7 @@ function CursoAberto({ curso }: { curso: Curso }) {
   const [concluido, setConcluido] = useState(() => estaConcluido(curso.id));
 
   return (
-    <main className="pagina">
+    <main className="pagina" style={{ "--cor": `var(--f-${curso.cor})` } as React.CSSProperties}>
       <div className="env">
         <Link to="/cursos" className="voltar">
           ← todos os cursos
@@ -104,7 +108,7 @@ function CursoAberto({ curso }: { curso: Curso }) {
           <SeloDoCurso curso={curso.id} />
           <div>
             <p className="kicker">
-              {nivel.nome} · {curso.aulas.length} aulas · {curso.minutos} min
+              {nivel.nome} · {curso.aulas} aulas · {curso.minutos} min
             </p>
             <h1>{curso.nome}</h1>
             <p className="secao-texto">{curso.promessa}</p>
@@ -115,25 +119,22 @@ function CursoAberto({ curso }: { curso: Curso }) {
           <Frase texto={curso.exemplo} traducao={curso.exemploPt} animarEntrada />
         </div>
 
+        {curso.pronto && aulasDoCurso(curso.id)[0] && (
+          <Link
+            to="/cursos/$curso/$aula"
+            params={{ curso: curso.id, aula: aulasDoCurso(curso.id)[0].id }}
+            className="botao botao--grande comecar-curso"
+          >
+            Começar a primeira aula <span aria-hidden="true">→</span>
+          </Link>
+        )}
+
         <div className="cartao curso-trava">
           <p className="kicker">por que isso trava a gente</p>
           <p>{curso.porQueTrava}</p>
         </div>
 
-        <section className="curso-aulas">
-          <h2>O caminho</h2>
-          <ol className="lista-aulas">
-            {curso.aulas.map((aula, i) => (
-              <li key={aula.titulo} className="cartao aula">
-                <span className="aula-numero mono">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3>{aula.titulo}</h3>
-                  <p>{aula.resumo}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <CaminhoDoCurso curso={curso} />
 
         <section className="cartao curso-ferramenta">
           <SeloDaFerramenta ferramenta={ferramenta.id} />
@@ -184,5 +185,37 @@ function CursoAberto({ curso }: { curso: Curso }) {
         )}
       </div>
     </main>
+  );
+}
+
+/** O caminho do curso: cada aula é um link, numerado, na cor do curso. */
+function CaminhoDoCurso({ curso }: { curso: Curso }) {
+  const aulas = aulasDoCurso(curso.id);
+  if (aulas.length === 0) return null;
+
+  return (
+    <section className="curso-aulas">
+      <h2>O caminho</h2>
+      <ol className="lista-aulas">
+        {aulas.map((aula, i) => (
+          <li key={aula.id}>
+            <Link
+              to="/cursos/$curso/$aula"
+              params={{ curso: curso.id, aula: aula.id }}
+              className="cartao aula"
+            >
+              <span className="aula-numero mono">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{aula.titulo}</h3>
+                <p>{aula.resumo}</p>
+              </div>
+              <span className="cartao-seta" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

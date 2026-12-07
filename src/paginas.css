@@ -1261,3 +1261,169 @@
     opacity: 1;
   }
 }
+
+/* ==========================================================================
+   A cor do curso no cartão.
+
+   Cada curso tem a cor da parte da frase que ele mexe, e o cartão inteiro
+   vive nessa cor: a borda de cima, o selo, o rodapé. Antes de entrar, a
+   pessoa já sabe se aquele pilar é sobre quem faz, sobre a ação ou sobre
+   o tempo — e isso é meio caminho do que o curso vai ensinar.
+   ========================================================================== */
+
+.cartao-curso,
+.curso-linha {
+  border-top: 3px solid var(--cor, var(--borda));
+}
+.cartao-curso:hover,
+.curso-linha:hover {
+  background: color-mix(in srgb, var(--cor) 4%, var(--cartao));
+}
+.cartao-curso .cartao-curso-pe,
+.curso-linha .curso-linha-pe b {
+  color: var(--cor);
+}
+
+/* O selo ganha um halo discreto na cor do curso. */
+.cartao-curso .selo,
+.curso-linha .selo {
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 9%, transparent);
+}
+
+/* A seção dos cursos agora abre a página: ela é o caminho de quem chega. */
+.secao--cursos {
+  padding-top: 52px;
+}
+.comecar-curso {
+  margin-top: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   A página de uma aula
+   -------------------------------------------------------------------------- */
+
+.pagina-aula .aula-cabeca {
+  margin-bottom: 20px;
+}
+.pagina-aula .kicker {
+  color: var(--cor);
+}
+.aula-resumo {
+  margin: 10px 0 0;
+  font-size: 17px;
+  color: var(--tinta-suave);
+  max-width: 620px;
+}
+
+.aula-trilha {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 40px;
+}
+.aula-passo {
+  height: 4px;
+  flex: 1;
+  border-radius: 3px;
+  background: var(--borda);
+  transition: background 0.3s ease;
+}
+.aula-passo--feito {
+  background: var(--cor);
+}
+
+.aula-blocos {
+  display: grid;
+  gap: 30px;
+  max-width: 720px;
+}
+
+.aula-fim {
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid var(--borda);
+}
+.aula-fim--ultima {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border-top: 3px solid var(--cor);
+}
+.aula-fim--ultima h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.aula-fim--ultima p {
+  margin: 0 0 18px;
+  color: var(--tinta-suave);
+  max-width: 420px;
+}
+
+.aula-proximo-curso {
+  border-left: 1px solid var(--borda);
+  padding-left: 28px;
+}
+.proximo-curso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  margin-top: 10px;
+  transition: transform 0.18s ease;
+}
+.proximo-curso:hover {
+  transform: translateX(3px);
+}
+.proximo-curso .selo {
+  width: 54px;
+  height: 54px;
+}
+.proximo-curso span {
+  display: grid;
+  gap: 3px;
+}
+.proximo-curso b {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 17px;
+}
+.proximo-curso small {
+  font-size: 13px;
+  color: var(--tinta-suave);
+  max-width: 240px;
+}
+
+/* A lista de aulas agora é clicável. */
+.lista-aulas li {
+  list-style: none;
+}
+.aula {
+  text-decoration: none;
+  color: inherit;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease;
+}
+.aula:hover {
+  transform: translateX(3px);
+  border-color: var(--cor);
+}
+.aula:hover .cartao-seta {
+  color: var(--cor);
+}
+
+@media (max-width: 760px) {
+  .aula-fim--ultima {
+    grid-template-columns: 1fr;
+  }
+  .aula-proximo-curso {
+    border-left: 0;
+    border-top: 1px solid var(--borda);
+    padding-left: 0;
+    padding-top: 22px;
+  }
+}

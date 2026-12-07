@@ -217,7 +217,7 @@ git push -u origin main
 2. Nome do Worker: **`ingles`** (é ele que dá o endereço `ingles.unidunedev.workers.dev`)
 3. Build command: `npm run build`
 4. Deploy command: `npx wrangler deploy`
-5. Em **Settings → Variables and Secrets**, adicione as duas, como *Plaintext*:
+5. Em **Settings → Variables and Secrets**, adicione as duas, como _Plaintext_:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
 6. Rode o primeiro deploy e guarde a URL que saiu
@@ -350,7 +350,7 @@ Dois detalhes que fazem a pronúncia soar de gente e não de robô lendo dicion�
 
 Quem abre a Ponte no 4G baixa **cerca de 380 KB** na primeira visita — antes de comprimir. Isso não veio de graça; três decisões sustentam esse número, e vale saber delas antes de mexer:
 
-**A pronúncia chega no toque, não na pintura.** O dicionário vem em arquivos por letra inicial, de 13 KB a 400 KB cada. Uma frase como *I drink coffee every morning* toca em cinco letras diferentes: eram mais de 1 MB baixados só para a página inicial existir, antes de alguém clicar em qualquer coisa. Agora o arquivo só chega quando a pessoa toca numa palavra, e fica em memória depois disso.
+**A pronúncia chega no toque, não na pintura.** O dicionário vem em arquivos por letra inicial, de 13 KB a 400 KB cada. Uma frase como _I drink coffee every morning_ toca em cinco letras diferentes: eram mais de 1 MB baixados só para a página inicial existir, antes de alguém clicar em qualquer coisa. Agora o arquivo só chega quando a pessoa toca numa palavra, e fica em memória depois disso.
 
 **O Supabase só chega para quem tem conta.** A biblioteca pesa 57 KB comprimidos e a ferramenta inteira funciona sem ela. Então `auth/supabase.ts` a carrega sob demanda, e `talvezTenhaSessao()` nem tenta se não houver sessão guardada no navegador nem token voltando na URL. Quem abre o site pela primeira vez nunca paga por um login que talvez não use.
 

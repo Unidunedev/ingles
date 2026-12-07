@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Os blocos de uma aula.
+
+   Tudo aqui herda --cor do curso: a aula inteira fica na cor da parte da
+   frase que ela ensina, e a pessoa atravessa o conteúdo dentro daquela cor.
+   ========================================================================== */
+
+.bl-texto {
+  font-size: 17px;
+  line-height: 1.72;
+  color: var(--tinta);
+  margin: 0;
+  max-width: 660px;
+}
+
+.bl-nota {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tinta-suave);
+  font-style: italic;
+  max-width: 640px;
+}
+
+.bl-frase {
+  padding: 24px;
+  border-left: 4px solid var(--cor);
+}
+
+/* --------------------------------------------------------------------------
+   Português de um lado, inglês do outro
+   -------------------------------------------------------------------------- */
+
+.bl-comparar {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  padding: 24px;
+  position: relative;
+}
+.bl-comparar-lado + .bl-comparar-lado {
+  margin-top: 6px;
+}
+.bl-bandeira {
+  display: inline-block;
+  font:
+    600 10.5px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  margin-bottom: 9px;
+}
+.bl-pt {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(19px, 3.6vw, 23px);
+  color: var(--tinta-suave);
+}
+.bl-comparar-seta {
+  color: var(--cor);
+  font-size: 22px;
+  line-height: 1;
+  margin: 14px 0;
+  opacity: 0.65;
+}
+.bl-ouvir {
+  margin-top: 12px;
+}
+.bl-licao {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px dashed var(--borda);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--tinta-suave);
+}
+
+/* --------------------------------------------------------------------------
+   Tabelas
+   -------------------------------------------------------------------------- */
+
+.bl-tabela-titulo {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.bl-tabela-rolagem {
+  overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+}
+.bl-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.bl-tabela th {
+  text-align: left;
+  font:
+    600 11px/1.3 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--cor) 7%, transparent);
+  white-space: nowrap;
+}
+.bl-tabela td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--borda);
+  vertical-align: top;
+}
+.bl-tabela tr:last-child td {
+  border-bottom: 0;
+}
+/* A primeira coluna costuma ser a chave da linha, então ganha peso e a cor. */
+.bl-tabela td:first-child {
+  font-weight: 600;
+  color: var(--cor);
+  white-space: nowrap;
+}
+.bl-tabela tr:hover td {
+  background: color-mix(in srgb, var(--cor) 4%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   O erro que todo mundo comete
+   -------------------------------------------------------------------------- */
+
+.bl-atencao {
+  border: 1px solid #f0cbbb;
+  background: #fdf0ea;
+  border-radius: var(--raio);
+  padding: 22px 24px;
+}
+.bl-atencao .kicker {
+  color: #9c4a1e;
+  margin-bottom: 14px;
+}
+.bl-errado,
+.bl-certo {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(18px, 3.4vw, 21px);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.bl-errado {
+  color: #9a3a22;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(154, 58, 34, 0.4);
+}
+.bl-certo {
+  color: #2f6a45;
+  margin-top: 9px;
+}
+.bl-errado span,
+.bl-certo span {
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bl-porque {
+  margin: 16px 0 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #7d4a33;
+}
+
+/* --------------------------------------------------------------------------
+   Treino
+   -------------------------------------------------------------------------- */
+
+.bl-treino {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  padding: 24px;
+  border-top: 3px solid var(--cor);
+}
+.bl-treino .kicker {
+  color: var(--cor);
+}
+.bl-pergunta {
+  margin: 0 0 18px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.bl-opcoes {
+  display: grid;
+  gap: 9px;
+}
+.bl-opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 18px;
+  padding: 14px 18px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.bl-opcao:hover:not(:disabled) {
+  border-color: var(--cor);
+  transform: translateX(3px);
+}
+.bl-opcao:disabled {
+  cursor: default;
+}
+.bl-opcao--certa {
+  border-color: #7cb092;
+  background: #e8f3ec;
+  color: #255c3c;
+}
+.bl-opcao--errada {
+  border-color: #e3b0a0;
+  background: #fbeae4;
+  color: #8f3a22;
+}
+.bl-marca {
+  font-family: "DM Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bl-resposta {
+  margin-top: 18px;
+  padding: 15px 17px;
+  border-radius: var(--raio-pequeno);
+  background: #fdf0ea;
+  border: 1px solid #f0cbbb;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #7d4a33;
+  animation: subir 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bl-resposta--boa {
+  background: #e8f3ec;
+  border-color: #c3ddcd;
+  color: #27573d;
+}
+
+/* --------------------------------------------------------------------------
+   Montar a frase
+   -------------------------------------------------------------------------- */
+
+.bl-montagem {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--raio-pequeno);
+  border: 1px dashed var(--borda-forte);
+  background: var(--papel);
+  margin-bottom: 16px;
+}
+.bl-vazio {
+  font-size: 14px;
+  color: var(--tinta-suave);
+  font-style: italic;
+}
+
+.bl-pecas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.bl-peca {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 18px;
+  padding: 10px 16px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.bl-peca:hover {
+  transform: translateY(-3px);
+  border-color: var(--cor);
+  box-shadow: 0 5px 14px rgba(36, 50, 62, 0.08);
+}
+
+.bl-monte-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   O convite para a ferramenta
+   -------------------------------------------------------------------------- */
+
+.bl-ferramenta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 24px;
+  background: #fdf6ea;
+  border-color: #ecdcc4;
+}
+.bl-ferramenta h3 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.bl-ferramenta p {
+  margin: 0 0 15px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--tinta-suave);
+  max-width: 540px;
+}
+
+@media (max-width: 640px) {
+  .bl-ferramenta {
+    grid-template-columns: 1fr;
+  }
+}

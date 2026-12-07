@@ -144,14 +144,81 @@ export function Inicio() {
         </div>
       </section>
 
-      {/* ------------------------------- caminho 2: já sei o que estou procurando */}
-      <section className="secao secao--ferramentas">
+      {/* ------------------------------------------------- os mini cursos */}
+      <section className="secao secao--cursos">
         <div className="env">
-          <p className="kicker">já sabe o que quer?</p>
+          <p className="kicker">a travessia</p>
+          <h2>Os mini cursos</h2>
+          <p className="secao-texto">
+            Dezoito pilares, do chão ao avançado. Cada um explica, mostra por que aquilo trava quem
+            fala português, e termina com você treinando numa das ferramentas.
+          </p>
+
+          <PonteDesenhada
+            total={CURSOS.length}
+            prontos={concluidos.length}
+            nomes={CURSOS.map((c) => c.nome)}
+            cores={CURSOS.map((c) => c.cor)}
+            acesos={CURSOS.map((c) => concluidos.includes(c.id))}
+          />
+
+          {NIVEIS.map((nivel) => (
+            <div className="nivel" key={nivel.id}>
+              <div className="nivel-topo">
+                <h3>{nivel.nome}</h3>
+                <p className="nivel-para-quem">“{nivel.paraQuem}”</p>
+              </div>
+              <ul className="grade-cursos">
+                {cursosDoNivel(nivel.id).map((curso) => (
+                  <li key={curso.id}>
+                    <Link
+                      to="/cursos/$curso"
+                      params={{ curso: curso.id }}
+                      className={`cartao cartao-curso${curso.pronto ? "" : " cartao-curso--obra"}`}
+                      style={{ "--cor": `var(--f-${curso.cor})` } as React.CSSProperties}
+                    >
+                      <SeloDoCurso curso={curso.id} />
+                      <h4>{curso.nome}</h4>
+                      <p>{curso.promessa}</p>
+                      <span className="cartao-curso-pe">
+                        {curso.aulas} aulas · {curso.minutos} min
+                      </span>
+                      {!curso.pronto && <span className="etiqueta-obra">em construção</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <Link to="/cursos" className="botao botao--calmo ver-todos">
+            Ver os três níveis em detalhe
+          </Link>
+        </div>
+      </section>
+      {/* ------------------------------------------------------- as cores */}
+      <section className="secao">
+        <div className="env">
+          <p className="kicker">a regra que nunca muda</p>
+          <h2>Seis cores, e pronto</h2>
+          <p className="secao-texto">
+            É o mesmo truque que faz a gente ler código colorido sem pensar. O resto da frase —
+            artigos, preposições — fica na cor normal do texto: importa para soar certo, mas não
+            muda a estrutura.
+          </p>
+          <Legenda />
+        </div>
+      </section>
+
+      {/* ------------------------------- caminho 2: já sei o que estou procurando */}
+      <section className="secao secao--destaque secao--ferramentas">
+        <div className="env">
+          <p className="kicker">quando já souber o que quer</p>
           <h2>As ferramentas</h2>
           <p className="secao-texto">
-            Funcionam sozinhas, sem aula e sem ordem. São elas que fazem disto uma ferramenta e não
-            um curso — e elas reaparecem dentro dos mini cursos na hora de treinar.
+            Funcionam sozinhas, sem aula e sem ordem — e são elas que fazem disto uma ferramenta e
+            não um curso. Se você está começando agora, não precisa delas ainda: os cursos chamam
+            cada uma na hora certa. Elas ficam aqui para quando você voltar sabendo o que procura.
           </p>
 
           <ul className="grade-ferramentas">
@@ -171,70 +238,6 @@ export function Inicio() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------- as cores */}
-      <section className="secao">
-        <div className="env">
-          <p className="kicker">a regra que nunca muda</p>
-          <h2>Seis cores, e pronto</h2>
-          <p className="secao-texto">
-            É o mesmo truque que faz a gente ler código colorido sem pensar. O resto da frase —
-            artigos, preposições — fica na cor normal do texto: importa para soar certo, mas não
-            muda a estrutura.
-          </p>
-          <Legenda />
-        </div>
-      </section>
-
-      {/* ------------------------------------------------- os mini cursos */}
-      <section className="secao secao--destaque">
-        <div className="env">
-          <p className="kicker">a travessia</p>
-          <h2>Os mini cursos</h2>
-          <p className="secao-texto">
-            Doze pilares, do chão ao avançado. Cada um explica, mostra por que aquilo trava quem
-            fala português, e termina com você treinando numa das ferramentas.
-          </p>
-
-          <PonteDesenhada
-            total={CURSOS.length}
-            prontos={concluidos.length}
-            nomes={CURSOS.map((c) => c.nome)}
-          />
-
-          {NIVEIS.map((nivel) => (
-            <div className="nivel" key={nivel.id}>
-              <div className="nivel-topo">
-                <h3>{nivel.nome}</h3>
-                <p className="nivel-para-quem">“{nivel.paraQuem}”</p>
-              </div>
-              <ul className="grade-cursos">
-                {cursosDoNivel(nivel.id).map((curso) => (
-                  <li key={curso.id}>
-                    <Link
-                      to="/cursos/$curso"
-                      params={{ curso: curso.id }}
-                      className={`cartao cartao-curso${curso.pronto ? "" : " cartao-curso--obra"}`}
-                    >
-                      <SeloDoCurso curso={curso.id} />
-                      <h4>{curso.nome}</h4>
-                      <p>{curso.promessa}</p>
-                      <span className="cartao-curso-pe">
-                        {curso.aulas.length} aulas · {curso.minutos} min
-                      </span>
-                      {!curso.pronto && <span className="etiqueta-obra">em construção</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <Link to="/cursos" className="botao botao--calmo ver-todos">
-            Ver os três níveis em detalhe
-          </Link>
         </div>
       </section>
     </main>

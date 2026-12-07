@@ -1,5 +1,5 @@
 /* ==========================================================================
-   A ponte que se desenha
+   A ponte que se desenha e acende
    ========================================================================== */
 
 .ponte-svg {
@@ -37,30 +37,15 @@
   animation: desenhar 1.3s 0.45s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
-.ponte-svg--animando .ponte-pilar {
+.ponte-svg--animando .ponte-coluna {
   transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: pilar-sobe 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+  animation: coluna-desce 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.ponte-svg--animando .ponte-pilar:nth-child(2) {
-  animation-delay: 0.6s;
-}
-.ponte-svg--animando .ponte-pilar:nth-child(3) {
-  animation-delay: 0.7s;
-}
-.ponte-svg--animando .ponte-pilar:nth-child(4) {
-  animation-delay: 0.8s;
-}
-.ponte-svg--animando .ponte-pilar:nth-child(5) {
-  animation-delay: 0.9s;
-}
-.ponte-svg--animando .ponte-pilar:nth-child(6) {
-  animation-delay: 1s;
-}
-@keyframes pilar-sobe {
+@keyframes coluna-desce {
   from {
     opacity: 0;
-    transform: scaleY(0.2);
+    transform: scaleY(0.15);
   }
   to {
     opacity: 1;
@@ -68,12 +53,80 @@
   }
 }
 
+/* As luzes aparecem uma a uma, da esquerda para a direita, como alguém
+   acendendo a ponte ao anoitecer. */
+.ponte-svg--animando .ponte-pilar {
+  animation: luz-aparece 0.4s ease both;
+}
+@keyframes luz-aparece {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .ponte-sol {
   animation: brilhar 6s ease-in-out infinite;
 }
 
-.ponte-pilar--pronto circle {
-  animation: respirar 4s ease-in-out infinite;
+/* --------------------------------------------------------------------------
+   As luzes.
+
+   Cada pilar tem uma lanterna apagada; ela acende na cor do curso quando a
+   pessoa termina aquele pilar. O halo pulsa devagar, como luz de verdade —
+   e as lanternas acesas pulsam fora de sincronia de propósito, porque
+   tudo piscando junto pareceria um alarme, não uma ponte.
+   -------------------------------------------------------------------------- */
+
+.ponte-halo {
+  opacity: 0.18;
+  animation: halo-pulsa 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes halo-pulsa {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.15);
+  }
+}
+
+.ponte-pilar--aceso:nth-of-type(odd) .ponte-halo {
+  animation-duration: 4.1s;
+  animation-delay: 0.7s;
+}
+.ponte-pilar--aceso:nth-of-type(3n) .ponte-halo {
+  animation-duration: 3.7s;
+  animation-delay: 1.3s;
+}
+
+.ponte-luz {
+  transition:
+    r 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.3s ease;
+}
+.ponte-pilar--aceso .ponte-luz {
+  animation: luz-acende 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes luz-acende {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ponte-pilar--aceso .ponte-luz {
   transform-box: fill-box;
   transform-origin: center;
 }

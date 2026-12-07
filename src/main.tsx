@@ -36,6 +36,7 @@ const MinhasPalavras = lazy(() =>
   import("./pages/palavras").then((m) => ({ default: m.MinhasPalavras })),
 );
 const RaioX = lazy(() => import("./pages/raio-x").then((m) => ({ default: m.RaioX })));
+const PaginaAula = lazy(() => import("./pages/aula").then((m) => ({ default: m.PaginaAula })));
 
 /** O que aparece no segundo em que a tela está chegando. */
 function Carregando() {
@@ -57,6 +58,7 @@ import "./components/frase.css";
 import "./components/ponte.css";
 import "./components/trilho.css";
 import "./components/selo.css";
+import "./components/blocos.css";
 
 function NaoEncontrada() {
   return (
@@ -120,6 +122,15 @@ const rotaCurso = createRoute({
   },
 });
 
+const rotaAula = createRoute({
+  getParentRoute: () => raiz,
+  path: "cursos/$curso/$aula",
+  component: function Aula() {
+    const { curso, aula } = rotaAula.useParams();
+    return <PaginaAula cursoId={curso} aulaId={aula} />;
+  },
+});
+
 const arvore = raiz.addChildren([
   rotaInicio,
   rotaRaioX,
@@ -129,6 +140,7 @@ const arvore = raiz.addChildren([
   rotaEntrar,
   rotaCursos,
   rotaCurso,
+  rotaAula,
 ]);
 const router = createRouter({ routeTree: arvore, defaultPreload: "intent" });
 
