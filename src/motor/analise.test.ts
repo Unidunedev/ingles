@@ -164,6 +164,45 @@ describe("analisar", () => {
 });
 
 describe("expressões de tempo com preposição", () => {
+  it("recomeça a posição a cada frase", () => {
+    expect(funcaoDe("I had a dog. There was a cat in the street.", "There")).toBe("quem");
+    expect(funcaoDe("Look at the sky. It is going to rain.", "It")).toBe("quem");
+  });
+
+  it("recomeça a posição depois da cola", () => {
+    expect(funcaoDe("I'm happy because you are here", "you")).toBe("quem");
+    expect(funcaoDe("This one is cheap, but that one is beautiful", "that")).toBe("quem");
+  });
+
+  it("acha o dono da pergunta depois do ajudante", () => {
+    expect(mapa("Did you sleep well?")).toBe("Did:acao you:quem sleep:acao well:oque");
+    expect(funcaoDe("Where did you go?", "you")).toBe("quem");
+    expect(funcaoDe("Where did you go?", "Where")).toBe("resto");
+    expect(funcaoDe("Does your mom live here?", "mom")).toBe("quem");
+    expect(funcaoDe("Are you tired?", "you")).toBe("quem");
+    expect(funcaoDe("Have you ever been to Japan?", "ever")).toBe("resto");
+  });
+
+  it("pinta a palavrinha do phrasal verb junto com a ação", () => {
+    expect(mapa("I gave up")).toBe("I:quem gave:acao up:acao");
+    expect(funcaoDe("Can you turn it off?", "off")).toBe("acao");
+    expect(funcaoDe("Can you turn it off?", "it")).toBe("oque");
+  });
+
+  it("pinta a hora e o ago de quando", () => {
+    expect(funcaoDe("I wake up at six", "six")).toBe("quando");
+    expect(funcaoDe("I lived there five years ago", "years")).toBe("quando");
+  });
+
+  it("entende as colas e os quandos de duas palavras", () => {
+    const depois = analisar("After that, I went home.");
+    expect(depois.slice(0, 2).map((p) => p.funcao)).toEqual(["cola", "cola"]);
+    expect(funcaoDe("First, I made coffee.", "First")).toBe("cola");
+    expect(funcaoDe("This is the first time.", "first")).not.toBe("cola");
+    expect(funcaoDe("She is working right now.", "right")).toBe("quando");
+    expect(funcaoDe("I'll see you at seven o'clock.", "o'clock")).toBe("quando");
+  });
+
   it("pinta on Mondays e in the morning de quando", () => {
     const pecas = analisar("I work at home on Mondays in the morning");
     const quando = pecas.filter((p) => p.funcao === "quando").map((p) => p.texto);

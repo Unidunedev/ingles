@@ -218,6 +218,9 @@ export const MARCADORES_DE_TEMPO = new Set([
 /** Começos de expressão de tempo com mais de uma palavra: "every day", "last week". */
 export const INICIOS_DE_TEMPO = new Set(["every", "last", "next", "this", "these", "all"]);
 export const NUCLEOS_DE_TEMPO = new Set([
+  "o'clock",
+  "noon",
+  "midnight",
   "day",
   "days",
   "week",

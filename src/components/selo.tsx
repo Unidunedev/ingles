@@ -300,6 +300,121 @@ export function SeloDoCurso({ curso }: { curso: CursoId }) {
           />
         </g>
       )}
+
+      {curso === "pronomes" && (
+        // Três versões da mesma pessoa: quem faz, quem recebe e o que é dela.
+        <g className="selo-respira">
+          <circle cx="32" cy="48" r="10" fill={RIO} />
+          <path d="M18 76a14 14 0 0 1 28 0z" fill={RIO} />
+          <circle cx="60" cy="48" r="10" fill={MATO} />
+          <path d="M46 76a14 14 0 0 1 28 0z" fill={MATO} />
+          <circle cx="88" cy="48" r="10" fill={TRACO} opacity="0.55" />
+          <path d="M74 76a14 14 0 0 1 28 0z" fill={TRACO} opacity="0.55" />
+          <rect x="80" y="82" width="16" height="12" rx="3" fill={SOL} />
+        </g>
+      )}
+
+      {curso === "artigos" && (
+        // Uma caixa nova (a) e a mesma caixa já conhecida, apontada (the).
+        <g>
+          <rect x="22" y="50" width="30" height="30" rx="4" fill={TRACO} opacity="0.35" />
+          <rect x="66" y="50" width="30" height="30" rx="4" fill={MATO} />
+          <path
+            d="M81 28v14m-6-6 6 6 6-6"
+            fill="none"
+            stroke={FERRUGEM}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="selo-respira"
+          />
+        </g>
+      )}
+
+      {curso === "there-e" && (
+        // Uma janela com três gatinhos: ninguém é dono, eles só estão lá.
+        <g>
+          <rect
+            x="24"
+            y="30"
+            width="72"
+            height="56"
+            rx="6"
+            fill="none"
+            stroke={TRACO}
+            strokeWidth="4.5"
+          />
+          <line x1="24" y1="72" x2="96" y2="72" stroke={TRACO} strokeWidth="3" opacity="0.5" />
+          <g className="selo-respira">
+            {[40, 60, 80].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy="62" r="7" fill={RIO} />
+                <path d={`M${x - 6} 58l2-7 4 5zM${x + 6} 58l-2-7-4 5z`} fill={RIO} />
+              </g>
+            ))}
+          </g>
+        </g>
+      )}
+
+      {curso === "modais" && (
+        // Uma chave (poder), um dedo apontando (dever) e uma nuvem (talvez).
+        <g>
+          <circle cx="34" cy="50" r="9" fill="none" stroke={FERRUGEM} strokeWidth="5" />
+          <path
+            d="M34 59v24m0-8h8m-8-8h6"
+            fill="none"
+            stroke={FERRUGEM}
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M58 82V48m0 0 8 8m-8-8-8 8"
+            fill="none"
+            stroke={TRACO}
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <g className="selo-respira">
+            <circle cx="82" cy="66" r="8" fill={SOL} opacity="0.75" />
+            <circle cx="92" cy="60" r="9" fill={SOL} opacity="0.75" />
+            <circle cx="96" cy="70" r="7" fill={SOL} opacity="0.75" />
+          </g>
+        </g>
+      )}
+
+      {curso === "comparar" && (
+        // Três barras subindo: maior, e a campeã com a estrela.
+        <g>
+          <rect x="26" y="66" width="18" height="24" rx="3" fill={MATO} opacity="0.45" />
+          <rect x="51" y="52" width="18" height="38" rx="3" fill={MATO} opacity="0.7" />
+          <rect x="76" y="36" width="18" height="54" rx="3" fill={MATO} />
+          <path
+            d="m85 18 3.5 7 7.5 1-5.5 5 1.4 7.5L85 35l-6.9 3.5 1.4-7.5-5.5-5 7.5-1z"
+            fill={SOL}
+            className="selo-respira"
+          />
+        </g>
+      )}
+
+      {curso === "phrasal" && (
+        // Um verbo e a palavrinha que encaixa nele e muda tudo.
+        <g>
+          <rect x="22" y="50" width="44" height="22" rx="6" fill={FERRUGEM} />
+          <g className="selo-respira">
+            <path d="M70 50h22a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H70z" fill={SOL} />
+          </g>
+          <path d="M66 56v10" stroke={PAPEL} strokeWidth="3" strokeLinecap="round" />
+          <path
+            d="M84 44V30m-6 6 6-6 6 6"
+            fill="none"
+            stroke={TRACO}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
     </svg>
   );
 }

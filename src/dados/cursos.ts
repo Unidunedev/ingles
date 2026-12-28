@@ -206,7 +206,7 @@ export const CURSOS: Curso[] = [
     minutos: 20,
     aulas: 3,
     ferramenta: "linha-do-tempo",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "futuro",
@@ -221,7 +221,7 @@ export const CURSOS: Curso[] = [
     minutos: 13,
     aulas: 3,
     ferramenta: "linha-do-tempo",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "negativa",
@@ -236,7 +236,7 @@ export const CURSOS: Curso[] = [
     minutos: 16,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "pergunta",
@@ -251,7 +251,7 @@ export const CURSOS: Curso[] = [
     minutos: 18,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "there-e",
@@ -266,7 +266,7 @@ export const CURSOS: Curso[] = [
     minutos: 12,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "modais",
@@ -281,7 +281,7 @@ export const CURSOS: Curso[] = [
     minutos: 17,
     aulas: 3,
     ferramenta: "linha-do-tempo",
-    pronto: false,
+    pronto: true,
   },
 
   // ---------------------------------------------------------- solto no mundo
@@ -298,7 +298,7 @@ export const CURSOS: Curso[] = [
     minutos: 15,
     aulas: 3,
     ferramenta: "linha-do-tempo",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "ainda-conta",
@@ -313,7 +313,7 @@ export const CURSOS: Curso[] = [
     minutos: 22,
     aulas: 4,
     ferramenta: "linha-do-tempo",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "conectores",
@@ -328,7 +328,7 @@ export const CURSOS: Curso[] = [
     minutos: 14,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "lugar-e-tempo",
@@ -343,7 +343,7 @@ export const CURSOS: Curso[] = [
     minutos: 17,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "comparar",
@@ -358,7 +358,7 @@ export const CURSOS: Curso[] = [
     minutos: 15,
     aulas: 3,
     ferramenta: "raio-x",
-    pronto: false,
+    pronto: true,
   },
   {
     id: "phrasal",
@@ -373,7 +373,7 @@ export const CURSOS: Curso[] = [
     minutos: 20,
     aulas: 3,
     ferramenta: "palavras",
-    pronto: false,
+    pronto: true,
   },
 ];
 

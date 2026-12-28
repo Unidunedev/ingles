@@ -45,6 +45,42 @@ export type Peca = {
 
 const SO_PONTUACAO = /^[^\p{L}\p{N}]+$/u;
 
+/** As palavrinhas que viram parte do verbo nos phrasal verbs. */
+const PARTICULAS = new Set(["up", "out", "off", "back", "down", "away"]);
+
+/** Pronomes que entram no meio do phrasal verb: "turn it off", "call me back". */
+const PRONOMES_NO_MEIO = new Set(["it", "you", "me", "him", "her", "us", "them"]);
+
+/** As horas por extenso: "at six", "at twelve". */
+const HORAS = new Set([
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "noon",
+  "midnight",
+]);
+
+/** Pontuação que fecha uma frase: a posição recomeça depois dela. */
+const FIM_DE_FRASE = /^[.!?;]+$/;
+
+/** Palavras que abrem uma história quando vêm no começo, com vírgula: "First, ...". */
+const SEQUENCIA = new Set(["first", "finally", "next", "lastly", "afterwards"]);
+
+/** Palavras de pergunta que vão na frente do ajudante: "Where did you go?". */
+const PALAVRAS_DE_PERGUNTA = new Set(["what", "where", "why", "how", "which", "who", "whose"]);
+
+/** As formas do to be, que perguntam sozinhas: "Are you tired?". */
+const VERBOS_TO_BE = new Set(["am", "is", "are", "was", "were"]);
+
 /**
  * Quebra a frase em pedaços.
  *
@@ -123,6 +159,13 @@ function tamanhoDaExpressaoDeTempo(chaves: string[], i: number): number {
   // "on Mondays", "in the morning", "for ten years": a preposição faz parte do
   // quando. A mesma preposição abre lugar ("at home"), então quem decide é a
   // palavra que vem depois dela, não ela mesma.
+  // "at six", "at 7:30": a hora sozinha também é um quando.
+  if (
+    chaves[i] === "at" &&
+    (HORAS.has(chaves[i + 1] ?? "") || /^\d{1,2}(:\d{2})?$/.test(chaves[i + 1] ?? ""))
+  ) {
+    return NUCLEOS_DE_TEMPO.has(chaves[i + 2] ?? "") ? 3 : 2;
+  }
   if (PREPOSICOES_DE_TEMPO.has(chaves[i])) {
     for (let k = 1; k <= 3 && i + k < chaves.length; k++) {
       if (NUCLEOS_DE_TEMPO.has(chaves[i + k]) || ehAno(chaves[i + k])) return k + 1;
@@ -195,6 +238,21 @@ export function analisar(frase: string): Peca[] {
     else if (MARCADORES_DE_TEMPO.has(chave)) funcoes[i] = "quando";
   }
 
+  // "after that" é uma cola só; "First," e "Finally," no começo da frase
+  // abrem a história; "right now" é um quando só.
+  for (let i = 0; i < textos.length; i++) {
+    const chave = chaves[i];
+    const seguinte = chaves[i + 1] ?? "";
+    const abreFrase = i === 0 || FIM_DE_FRASE.test(textos[i - 1]);
+    if (chave === "after" && seguinte === "that") {
+      funcoes[i] = funcoes[i + 1] = "cola";
+    } else if (SEQUENCIA.has(chave) && abreFrase && textos[i + 1] === ",") {
+      funcoes[i] = "cola";
+    } else if (chave === "right" && seguinte === "now") {
+      funcoes[i] = funcoes[i + 1] = "quando";
+    }
+  }
+
   // --- 2. Expressões de tempo de várias palavras ---------------------------
   for (let i = 0; i < textos.length; i++) {
     if (funcoes[i]) continue;
@@ -202,6 +260,16 @@ export function analisar(frase: string): Peca[] {
     if (tamanho) {
       for (let k = i; k < i + tamanho; k++) funcoes[k] = "quando";
       i += tamanho - 1;
+    }
+  }
+
+  // "five years ago", "a week ago": o ago leva junto o que vem antes dele.
+  for (let i = 0; i < textos.length; i++) {
+    if (chaves[i] !== "ago" || funcoes[i] !== "quando") continue;
+    for (let k = i - 1; k >= 0 && !funcoes[k]; k--) {
+      const c = chaves[k];
+      if (!(NUCLEOS_DE_TEMPO.has(c) || NUMEROS.has(c) || /^\d+$/.test(c) || c === "a")) break;
+      funcoes[k] = "quando";
     }
   }
 
@@ -246,9 +314,24 @@ export function analisar(frase: string): Peca[] {
       break;
     }
 
+    // A palavrinha do phrasal verb faz parte da ação: "gave up", "wake up",
+    // e também depois de um pronome, "turn it off", "call me back".
+    const particula = chaves[fim + 1] ?? "";
+    const depoisDoPronome = chaves[fim + 2] ?? "";
+    let alemDoGrupo = -1;
+    if (PARTICULAS.has(particula) && !funcoes[fim + 1]) {
+      fim += 1;
+    } else if (
+      PRONOMES_NO_MEIO.has(particula) &&
+      PARTICULAS.has(depoisDoPronome) &&
+      !funcoes[fim + 2]
+    ) {
+      alemDoGrupo = fim + 2;
+    }
     for (let k = inicio; k <= fim; k++) {
       if (!funcoes[k]) funcoes[k] = "acao";
     }
+    if (alemDoGrupo >= 0) funcoes[alemDoGrupo] = "acao";
     // Advérbio no meio do grupo é advérbio, não ação: fica no resto.
     for (let k = inicio; k <= fim; k++) {
       if (ADVERBIOS_NO_MEIO.has(chaves[k])) funcoes[k] = "resto";
@@ -259,10 +342,64 @@ export function analisar(frase: string): Peca[] {
   }
 
   // --- 4. Quem faz e o que recebe, pela posição ----------------------------
+  // A posição conta dentro de cada frase (o ponto final recomeça a conta) e de
+  // cada oração (a cola também): em "I had a dog. There was a cat", o There é
+  // dono da segunda frase, não o que recebe da primeira.
   const primeiroVerbo = funcoes.findIndex((f) => f === "acao");
+  const trecho: number[] = [];
+  let atual = 0;
+  for (let k = 0; k < textos.length; k++) {
+    trecho[k] = atual;
+    if (FIM_DE_FRASE.test(textos[k]) || funcoes[k] === "cola") atual++;
+  }
+  const verboDoTrecho = new Map<number, number>();
+  for (let k = 0; k < textos.length; k++) {
+    if (funcoes[k] === "acao" && !verboDoTrecho.has(trecho[k])) verboDoTrecho.set(trecho[k], k);
+  }
+  // Pergunta: "Did you sleep?", "Where did you go?", "Are you tired?". O
+  // ajudante vai para a frente, e quem vem logo depois dele é o dono.
+  const donoDaPergunta = new Set<number>();
+  for (let t = 0; t <= atual; t++) {
+    const indices = textos.map((_, k) => k).filter((k) => trecho[k] === t);
+    const fecha = indices.at(-1);
+    if (fecha === undefined || !textos[fecha].includes("?")) continue;
+    let inicio = indices.find((k) => !SO_PONTUACAO.test(textos[k]) && funcoes[k] !== "cola");
+    if (inicio === undefined) continue;
+    if (PALAVRAS_DE_PERGUNTA.has(chaves[inicio]) && !funcoes[inicio]) {
+      funcoes[inicio] = "resto";
+      inicio++;
+    }
+    const ajudante = ehApoio(chaves[inicio]) || VERBOS_TO_BE.has(chaves[inicio]);
+    if (funcoes[inicio] !== "acao" || !ajudante) continue;
+    let k = inicio;
+    while (k <= fecha && funcoes[k] === "acao") k++;
+    // Pula artigo e posse até achar o dono: "Does your mom live here?"
+    while (k <= fecha && !funcoes[k] && ESTRUTURAIS.has(chaves[k])) k++;
+    if (k <= fecha && !funcoes[k]) donoDaPergunta.add(k);
+    // O substantivo inteiro é o dono, até o verbo principal: "Does your mom live".
+    const principal = indices.find((x) => x > k && funcoes[x] === "acao");
+    for (let n = k + 1; principal !== undefined && n < principal; n++) {
+      if (funcoes[n] || SO_PONTUACAO.test(textos[n]) || PRONOMES_OBJETO.has(chaves[n])) break;
+      if (!ESTRUTURAIS.has(chaves[n]) && !ADVERBIOS_NO_MEIO.has(chaves[n])) donoDaPergunta.add(n);
+    }
+  }
+
   for (let k = 0; k < textos.length; k++) {
     if (funcoes[k]) continue;
     const chave = chaves[k];
+    if (donoDaPergunta.has(k)) {
+      funcoes[k] = "quem";
+      continue;
+    }
+    // Advérbio fora do grupo verbal ("Have you ever been"): não é dono nem objeto.
+    if (ADVERBIOS_NO_MEIO.has(chave)) {
+      funcoes[k] = "resto";
+      continue;
+    }
+    // O verbo que manda na posição é o da própria frase ou oração; sem verbo
+    // nela ("dogs and cats"), vale o primeiro verbo da frase inteira.
+    const verboAqui = verboDoTrecho.get(trecho[k]);
+    const antesDoVerbo = verboAqui !== undefined ? k < verboAqui : !achouVerbo || k < primeiroVerbo;
 
     // I, he, she, we, they: não existem como objeto em inglês, então são
     // sempre o dono da ação — inclusive na segunda oração, depois do "because".
@@ -270,7 +407,7 @@ export function analisar(frase: string): Peca[] {
       funcoes[k] = "quem";
       continue;
     }
-    if (PRONOMES_SUJEITO.has(chave) && (!achouVerbo || k < primeiroVerbo)) {
+    if (PRONOMES_SUJEITO.has(chave) && antesDoVerbo) {
       funcoes[k] = "quem";
       continue;
     }
@@ -294,7 +431,7 @@ export function analisar(frase: string): Peca[] {
       continue;
     }
     // Sobrou um substantivo: antes do verbo é quem faz, depois é o que recebe.
-    funcoes[k] = achouVerbo && k > primeiroVerbo ? "oque" : "quem";
+    funcoes[k] = antesDoVerbo ? "quem" : "oque";
   }
 
   return textos.map((texto, k) => ({

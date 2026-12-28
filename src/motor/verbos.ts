@@ -334,6 +334,7 @@ export const IRREGULARES: [base: string, passado: string, participio: string][] 
   ["hit", "hit", "hit"],
   ["hurt", "hurt", "hurt"],
   ["cost", "cost", "cost"],
+  ["ring", "rang", "rung"],
 ];
 
 /** he/she/it ganha -s: watch → watches, study → studies, play → plays. */
